@@ -1,4 +1,5 @@
 import "server-only";
+import { io } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
@@ -15,7 +16,11 @@ import { auth } from "@/lib/auth";
 // React's cache() remembers the answer for the rest of THIS request, so five
 // components asking for the user cost one database lookup, not five.
 export const getCurrentUser = cache(async () => {
-  const session = await auth.api.getSession({ headers: await headers() });
+  const requestHeaders = await headers();
+  // io(): Better Auth checks the clock (new Date()) to see if the session has
+  // expired. This tells Next.js "real I/O follows, never pre-build this".
+  await io();
+  const session = await auth.api.getSession({ headers: requestHeaders });
   return session?.user ?? null;
 });
 

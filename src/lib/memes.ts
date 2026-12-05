@@ -37,3 +37,16 @@ export async function getMemeTemplate(id: string) {
   const [template] = await db.select().from(memeTemplates).where(eq(memeTemplates.id, id));
   return template ?? null;
 }
+
+// Every template, including deactivated ones, for drawing lessons: a lesson
+// written last month may use a meme an admin has since switched off, and it
+// should still show. (Templates are never deleted, only deactivated.)
+export async function getMemeTemplatesForLessons() {
+  "use cache";
+  cacheTag(MEMES_TAG);
+  cacheLife("days");
+
+  const all = await db.select().from(memeTemplates);
+  // A plain object (id -> template), so lookups are easy: templates["bug-hunt"]
+  return Object.fromEntries(all.map((template) => [template.id, template]));
+}

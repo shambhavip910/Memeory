@@ -13,9 +13,11 @@
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
     "make-admin": "node --env-file=.env.local scripts/make-admin.mts",
-    "db:seed": "node --env-file=.env.local scripts/seed.mts"
+    "db:seed": "node --env-file=.env.local --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/seed.mts",
+    "memes:import": "node --env-file=.env.local --conditions=react-server --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/import-memes.mts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
     "@aws-sdk/client-s3": "^3.1185.0",
     "@base-ui/react": "^1.9.0",
     "better-auth": "^1.7.29",

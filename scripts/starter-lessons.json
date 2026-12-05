@@ -1,0 +1,903 @@
+[
+  {
+    "slug": "docker",
+    "title": "Docker",
+    "category": "DevOps & Cloud",
+    "tldr": "Docker packs your app and everything it needs into a container, so it runs the same way on every computer.",
+    "eli5": "Imagine packing a lunchbox with the sandwich, the fork, the napkin and even the table. Wherever you open it, lunch works exactly the same. Docker does that for apps: it packs the app together with everything it needs to run.",
+    "sections": [
+      {
+        "heading": "The \"works on my machine\" problem",
+        "body": "Your app runs fine on your laptop but crashes on your friend's computer or on the server. Usually it's because something is different: another version of Node, a missing library, a different operating system setting. Docker fixes this by shipping the app together with its whole environment.",
+        "meme": {
+          "templateId": "roll-safe",
+          "captions": {
+            "top": "Can't have “works on my machine” bugs",
+            "bottom": "If you ship the machine"
+          },
+          "alt": "Roll Safe meme of a man tapping his temple. Top: Can't have 'works on my machine' bugs. Bottom: If you ship the machine."
+        }
+      },
+      {
+        "heading": "Images and containers",
+        "body": "A Docker image is a read-only recipe: your code, its libraries and the settings it needs. A container is a running copy of that image. You can start many containers from one image, just like baking many cakes from one recipe.",
+        "meme": {
+          "templateId": "is-this-a-pigeon",
+          "captions": {
+            "thing": "Docker image",
+            "person": "Beginner me",
+            "question": "Is this a running app?"
+          },
+          "alt": "Is This A Pigeon meme. The butterfly is labelled Docker image, the man is labelled Beginner, and he asks: Is this a running app?"
+        }
+      },
+      {
+        "heading": "Containers vs virtual machines",
+        "body": "A virtual machine pretends to be a whole computer, with its own full operating system, so it is big and slow to start. Containers share the host computer's operating system kernel and only bring what the app needs. That makes them small and quick to start, often in about a second.",
+        "meme": {
+          "templateId": "drake",
+          "captions": {
+            "no": "Booting a whole VM for one app",
+            "yes": "A container that starts in a second"
+          },
+          "alt": "Drake meme. Rejecting: booting a whole VM for one app. Preferring: a container that starts in a second."
+        }
+      },
+      {
+        "heading": "The Dockerfile",
+        "body": "You describe an image in a text file called a Dockerfile: start from a base image, copy your code in, install the dependencies, say which command starts the app. Run docker build to turn it into an image and docker run to start a container from it.",
+        "meme": {
+          "templateId": "gru-plan",
+          "captions": {
+            "step1": "Write a Dockerfile",
+            "step2": "docker build",
+            "step3": "docker run",
+            "step4": "Forgot to COPY the code"
+          },
+          "alt": "Gru's Plan meme. Step 1: write a Dockerfile. Step 2: docker build. Step 3: docker run. Step 4, with Gru confused: forgot to COPY the code."
+        }
+      }
+    ],
+    "example": "A team builds a web shop with Node.js and PostgreSQL. With a docker-compose file, a new developer runs one command and gets the exact same app and database versions as everyone else, and the server in production runs those same images too.",
+    "keyTerms": [
+      {
+        "term": "Image",
+        "meaning": "A read-only package of an app plus everything it needs to run."
+      },
+      {
+        "term": "Container",
+        "meaning": "A running instance of an image, isolated from other containers."
+      },
+      {
+        "term": "Dockerfile",
+        "meaning": "A text file with the steps for building an image."
+      },
+      {
+        "term": "Docker Hub",
+        "meaning": "A public online store of ready-made images, like postgres or node."
+      }
+    ],
+    "takeaways": [
+      "Docker ships your app together with its environment, so it runs the same everywhere.",
+      "An image is the recipe; a container is a running copy of it.",
+      "Containers are lighter than virtual machines because they share the host's kernel."
+    ],
+    "relatedSlugs": [
+      "kubernetes",
+      "git",
+      "caching"
+    ]
+  },
+  {
+    "slug": "jwt",
+    "title": "JWT (JSON Web Tokens)",
+    "category": "Security",
+    "tldr": "A JWT is a small signed piece of text that proves who you are, so a server can trust it without looking you up every time.",
+    "eli5": "A JWT is like a wristband at a festival. At the entrance they check your ticket once and give you a wristband. After that, every stage just looks at the wristband. Nobody can fake one, because it has a special stamp only the festival has.",
+    "sections": [
+      {
+        "heading": "Three parts, separated by dots",
+        "body": "A JWT looks like xxxxx.yyyyy.zzzzz. The first part (header) says how it was signed, the second part (payload) holds the data, like your user id and when the token expires. The third part is the signature, which proves the first two weren't changed.",
+        "meme": {
+          "templateId": "baburao-shocked",
+          "captions": {
+            "bottom": "Pehli baar JWT dekha: xxxxx.yyyyy.zzzzz"
+          },
+          "alt": "Shocked Baburao from Hera Pheri, with the caption: Pehli baar JWT dekha: xxxxx.yyyyy.zzzzz"
+        }
+      },
+      {
+        "heading": "Signed, not secret",
+        "body": "The payload is only encoded with Base64URL, not encrypted. Anyone who has the token can read what's inside. So never put passwords or private data in a JWT; the signature only stops people from changing it, not from reading it.",
+        "meme": {
+          "templateId": "bhai-kya-kar-raha-hai-tu",
+          "captions": {
+            "top": "Password ko JWT payload mein daal diya"
+          },
+          "alt": "'Bhai kya kar raha hai tu' meme, with the top caption: Password ko JWT payload mein daal diya."
+        }
+      },
+      {
+        "heading": "Why servers like them",
+        "body": "To check a JWT, the server only re-calculates the signature with its secret key. It doesn't need to ask a database who you are, which is handy when many servers share the work. The catch: a token stays valid until it expires, so they are usually kept short-lived.",
+        "meme": {
+          "templateId": "irrfan-no-yes",
+          "captions": {
+            "no": "Har request pe DB se session check",
+            "yes": "Bas signature verify karo"
+          },
+          "alt": "Irrfan Khan no/yes meme. No: har request pe DB se session check. Yes: bas signature verify karo."
+        }
+      }
+    ],
+    "example": "When you log in to an app, the server sends back a JWT. Your app attaches it to every request in an Authorization: Bearer header, and each API server checks the signature before answering, with no shared session storage needed.",
+    "keyTerms": [
+      {
+        "term": "Payload",
+        "meaning": "The middle part of the token: claims like user id and expiry time."
+      },
+      {
+        "term": "Signature",
+        "meaning": "Proof made with a secret key that the token wasn't changed."
+      },
+      {
+        "term": "Claim",
+        "meaning": "One piece of information inside the payload, like \"exp\" (expires at)."
+      },
+      {
+        "term": "Base64URL",
+        "meaning": "A way to write data as plain text. It's encoding, not encryption."
+      }
+    ],
+    "takeaways": [
+      "A JWT is header.payload.signature, and the signature stops anyone from changing it.",
+      "Anyone can read a JWT's payload, so never put secrets in it.",
+      "Keep JWTs short-lived, because a token can't easily be cancelled before it expires."
+    ],
+    "relatedSlugs": [
+      "https",
+      "rest-apis",
+      "caching"
+    ]
+  },
+  {
+    "slug": "how-dns-works",
+    "title": "How DNS Works",
+    "category": "Networking",
+    "tldr": "DNS is the internet's phone book: it turns names like example.com into the IP addresses computers actually use.",
+    "eli5": "You remember your friend's name, not their phone number. Your phone's contact list turns the name into the number for you. DNS is the contact list of the internet: you type a website's name and it finds the number (the IP address) to call.",
+    "sections": [
+      {
+        "heading": "Names for humans, numbers for computers",
+        "body": "Computers find each other with IP addresses like 203.0.113.7. People are bad at remembering those, so we use domain names. DNS, the Domain Name System, is the service that looks up the number behind a name.",
+        "meme": {
+          "templateId": "drake",
+          "captions": {
+            "no": "Remembering 203.0.113.7",
+            "yes": "Typing example.com"
+          },
+          "alt": "Drake meme. Rejecting: remembering 203.0.113.7. Preferring: typing example.com."
+        }
+      },
+      {
+        "heading": "The lookup, step by step",
+        "body": "Your computer asks a resolver, usually run by your internet provider. If the resolver doesn't know the answer, it asks a root server, which points to the .com servers, which point to the domain's own name server. That last one gives the real IP address.",
+        "meme": {
+          "templateId": "woman-yelling-at-cat",
+          "captions": {
+            "woman": "Browser: WHERE IS example.com?!",
+            "cat": "Resolver: asking root and .com…"
+          },
+          "alt": "Woman yelling at a cat meme. The woman: Browser: WHERE IS example.com?! The cat: Resolver: hold on, asking root and .com."
+        }
+      },
+      {
+        "heading": "Caching keeps it fast",
+        "body": "Each answer comes with a TTL (time to live) saying how long it may be remembered. Your browser, your computer and the resolver all keep answers until the TTL runs out. That's why a changed DNS record can take a while to reach everyone.",
+        "meme": {
+          "templateId": "panik-kalm-panik",
+          "captions": {
+            "panik1": "Changed the DNS record",
+            "kalm": "It works on my laptop",
+            "panik2": "Users see the old server for hours (TTL)"
+          },
+          "alt": "Panik Kalm Panik meme. Panik: changed the DNS record. Kalm: it works on my laptop. Panik: users still see the old server for hours (TTL)."
+        }
+      }
+    ],
+    "example": "When you move a website to a new server, you change its A record to the new IP address. Visitors whose resolvers cached the old answer keep reaching the old server until the TTL expires, so people lower the TTL before a move.",
+    "keyTerms": [
+      {
+        "term": "IP address",
+        "meaning": "The number that identifies a computer on a network."
+      },
+      {
+        "term": "Resolver",
+        "meaning": "The DNS server that does the lookup work for your computer."
+      },
+      {
+        "term": "A record",
+        "meaning": "A DNS entry that maps a name to an IPv4 address."
+      },
+      {
+        "term": "TTL",
+        "meaning": "How long, in seconds, an answer may be cached."
+      }
+    ],
+    "takeaways": [
+      "DNS turns domain names into IP addresses.",
+      "A lookup goes from the resolver to root, to the top-level domain, to the domain's own server.",
+      "Answers are cached for their TTL, so DNS changes take time to spread."
+    ],
+    "relatedSlugs": [
+      "https",
+      "caching",
+      "rest-apis"
+    ]
+  },
+  {
+    "slug": "git",
+    "title": "Git",
+    "category": "Git & Tools",
+    "tldr": "Git saves snapshots of your project over time, so you can undo mistakes, try ideas on branches and work with others.",
+    "eli5": "Git is like a video game with save points. Before a hard level you save, and if things go badly you load the save. You can even make a copy of your save to try a risky path, then keep it only if it worked.",
+    "sections": [
+      {
+        "heading": "Commits are snapshots",
+        "body": "A commit is a saved snapshot of your files with a message explaining what changed. You choose what goes in with git add, then save with git commit. Every commit remembers the one before it, so you get a full history you can go back to.",
+        "meme": {
+          "templateId": "drake",
+          "captions": {
+            "no": "final_v2_REAL_final.zip",
+            "yes": "git commit -m “add login”"
+          },
+          "alt": "Drake meme. Rejecting: final_v2_REAL_final.zip. Preferring: git commit -m 'add login'."
+        }
+      },
+      {
+        "heading": "Branches let you experiment",
+        "body": "A branch is a separate line of commits. You can build a new feature on its own branch while the main branch stays working. When the feature is ready, you merge it back in.",
+        "meme": {
+          "templateId": "bilkul-risk-nahi",
+          "captions": {
+            "top": "Naya feature? Pehle new branch banao"
+          },
+          "alt": "Baburao saying 'Bilkul risks ne lene ka', with the top caption: Naya feature? Pehle new branch banao."
+        }
+      },
+      {
+        "heading": "Local and remote",
+        "body": "Git runs on your own computer, so committing works offline. To share work, you push your commits to a remote repository such as one on GitHub, and pull to get other people's commits. A merge conflict happens when two people change the same lines; Git asks you to pick what stays.",
+        "meme": {
+          "templateId": "baburao-dhak-dhak",
+          "captions": {
+            "top": "git push --force on shared main"
+          },
+          "alt": "Baburao from Hera Pheri saying 'Mereko toh aisa dhak-dhak horela hai', with the top caption: git push --force on the shared main branch."
+        }
+      }
+    ],
+    "example": "Two developers build a login page and a search bar at the same time, each on their own branch. They open pull requests on GitHub, teammates review the changes, and both branches are merged into main without overwriting each other's work.",
+    "keyTerms": [
+      {
+        "term": "Repository",
+        "meaning": "A project folder plus its whole Git history."
+      },
+      {
+        "term": "Commit",
+        "meaning": "A saved snapshot of the project with a message."
+      },
+      {
+        "term": "Branch",
+        "meaning": "A separate line of work that can be merged later."
+      },
+      {
+        "term": "Merge conflict",
+        "meaning": "When two changes touch the same lines and Git needs you to choose."
+      }
+    ],
+    "takeaways": [
+      "Commit small and often, with clear messages.",
+      "Use branches to try things without breaking the main code.",
+      "Push to share your work and pull to get everyone else's."
+    ],
+    "relatedSlugs": [
+      "docker",
+      "rest-apis",
+      "react-hooks"
+    ]
+  },
+  {
+    "slug": "rest-apis",
+    "title": "REST APIs",
+    "category": "Backend",
+    "tldr": "A REST API lets programs talk over HTTP using URLs for things and methods like GET and POST for actions.",
+    "eli5": "A REST API is like a restaurant menu with a waiter. You don't go into the kitchen; you tell the waiter what you want from the menu, and they bring it back. The app is you, the API is the waiter, and the server's database is the kitchen.",
+    "sections": [
+      {
+        "heading": "Resources live at URLs",
+        "body": "In REST, every thing (a user, a post, an order) is a resource with its own URL, like /users/42. The URL names the thing, not the action. Lists usually live at the plural URL, like /users.",
+        "meme": {
+          "templateId": "amitabh-main-aaj-bhi",
+          "captions": {
+            "top": "Main aaj bhi URL mein verbs nahi daalta",
+            "bottom": "GET /users/42, not /getUser?id=42"
+          },
+          "alt": "Amitabh Bachchan from Deewaar looking proud. Top: Main aaj bhi URL mein verbs nahi daalta. Bottom: GET /users/42, not /getUser?id=42."
+        }
+      },
+      {
+        "heading": "HTTP methods are the verbs",
+        "body": "GET reads, POST creates, PUT or PATCH updates and DELETE removes. So DELETE /posts/7 deletes post 7, and GET /posts/7 just reads it. GET requests should never change anything, so they are safe to repeat.",
+        "meme": {
+          "templateId": "this-is-fine",
+          "captions": {
+            "top": "GET /deleteAllUsers + a web crawler"
+          },
+          "alt": "This Is Fine meme of a dog in a burning room, captioned: GET /deleteAllUsers + a web crawler."
+        }
+      },
+      {
+        "heading": "Status codes tell you what happened",
+        "body": "Every response has a number: 200 means OK, 201 created, 400 you sent something wrong, 401 you're not logged in, 404 not found, 500 the server broke. Clients check this number before reading the body, which is usually JSON.",
+        "meme": {
+          "templateId": "surprised-pikachu",
+          "captions": {
+            "top": "API sends 200 OK for errors. App shows “Success!”"
+          },
+          "alt": "Surprised Pikachu meme, captioned: API sends 200 OK for errors. App shows 'Success!'"
+        }
+      }
+    ],
+    "example": "A weather app on your phone sends GET /forecast?city=Paris to a weather service. The server replies with status 200 and JSON containing the temperatures, and the app draws them on screen.",
+    "keyTerms": [
+      {
+        "term": "Endpoint",
+        "meaning": "One URL plus method the API answers, like GET /users."
+      },
+      {
+        "term": "HTTP method",
+        "meaning": "The action: GET, POST, PUT, PATCH or DELETE."
+      },
+      {
+        "term": "Status code",
+        "meaning": "A number in the response that says how the request went."
+      },
+      {
+        "term": "JSON",
+        "meaning": "The text format most APIs use to send data."
+      }
+    ],
+    "takeaways": [
+      "URLs name the resources; HTTP methods say what to do with them.",
+      "GET must only read, never change data.",
+      "Use status codes honestly so clients know what happened."
+    ],
+    "relatedSlugs": [
+      "jwt",
+      "https",
+      "caching"
+    ]
+  },
+  {
+    "slug": "react-hooks",
+    "title": "React Hooks",
+    "category": "Web",
+    "tldr": "Hooks are functions like useState and useEffect that give React function components memory and side effects.",
+    "eli5": "A function component is like a goldfish: every time it draws itself, it forgets everything. Hooks are a notebook React keeps for it. Before drawing, the component checks the notebook to remember things like how many times a button was clicked.",
+    "sections": [
+      {
+        "heading": "useState gives memory",
+        "body": "useState returns the current value and a function to change it, like const [count, setCount] = useState(0). Calling setCount tells React to draw the component again with the new value. Changing a normal variable would not update the screen.",
+        "meme": {
+          "templateId": "is-this-a-pigeon",
+          "captions": {
+            "thing": "let count = 0; count++",
+            "person": "React beginner",
+            "question": "Is this state?"
+          },
+          "alt": "Is This A Pigeon meme. The butterfly: let count = 0; count++. The man: React beginner. The question: Is this state?"
+        }
+      },
+      {
+        "heading": "useEffect syncs with the outside world",
+        "body": "useEffect runs code after React has updated the screen, for things like subscriptions or timers. The dependency array says when it runs again: only when those values change. Forgetting a dependency, or setting state on every run, can cause bugs or endless loops.",
+        "meme": {
+          "templateId": "dukh-khatam-nahi-hota",
+          "captions": {
+            "top": "useEffect + setState + no dependency array"
+          },
+          "alt": "Crying man comforted by friends with the subtitle 'Saala ye dukh kahe khatam nahi hota hai be?', top caption: useEffect + setState + no dependency array."
+        }
+      },
+      {
+        "heading": "The rules of hooks",
+        "body": "Call hooks only at the top level of a component or custom hook, never inside if statements or loops. React matches hooks by the order they're called, so the order must be the same on every render. A lint rule checks this for you.",
+        "meme": {
+          "templateId": "rasode-mein-kaun-tha",
+          "captions": {
+            "top": "Hook ko if ke andar kisne rakha?",
+            "bottom": "“Rendered fewer hooks than expected”"
+          },
+          "alt": "Stern Kokilaben stare from the 'Rasode mein kaun tha' scene. Top: Hook ko if ke andar kisne rakha? Bottom: Rendered fewer hooks than expected."
+        }
+      }
+    ],
+    "example": "A like button uses useState to remember if it's liked and how many likes there are. Clicking it calls the setters, and React redraws just that button with the new count.",
+    "keyTerms": [
+      {
+        "term": "State",
+        "meaning": "Data a component remembers between renders."
+      },
+      {
+        "term": "Render",
+        "meaning": "React calling your component to work out what to show."
+      },
+      {
+        "term": "Dependency array",
+        "meaning": "The list telling useEffect when to run again."
+      },
+      {
+        "term": "Custom hook",
+        "meaning": "Your own function starting with \"use\" that combines other hooks."
+      }
+    ],
+    "takeaways": [
+      "useState remembers values and redraws the component when they change.",
+      "useEffect is for syncing with things outside React; mind its dependencies.",
+      "Always call hooks at the top level, in the same order."
+    ],
+    "relatedSlugs": [
+      "rest-apis",
+      "caching",
+      "git"
+    ]
+  },
+  {
+    "slug": "sql-vs-nosql",
+    "title": "SQL vs NoSQL",
+    "category": "Databases",
+    "tldr": "SQL databases store data in tables with a fixed structure; NoSQL databases store it in looser shapes like documents or key-value pairs.",
+    "eli5": "A SQL database is like a spreadsheet where every row must fill the same columns. A NoSQL document database is like a box of index cards, where each card can have different notes on it. Both store information; they're just organised differently.",
+    "sections": [
+      {
+        "heading": "SQL: tables and relations",
+        "body": "Relational databases like PostgreSQL and MySQL store rows in tables with defined columns. Tables link to each other through keys, and you ask questions in SQL, a query language. They are great when your data has clear relationships, like users, orders and products.",
+        "meme": {
+          "templateId": "epic-handshake",
+          "captions": {
+            "left": "users table",
+            "middle": "user_id (JOIN)",
+            "right": "orders table"
+          },
+          "alt": "Epic Handshake meme. Left arm: users table. Right arm: orders table. The hands: user_id (JOIN)."
+        }
+      },
+      {
+        "heading": "NoSQL: flexible shapes",
+        "body": "NoSQL is a family, not one thing: document stores like MongoDB, key-value stores like Redis, wide-column and graph databases. Many let each record have its own shape and are built to spread across many servers. You often store data the way your app reads it, instead of joining tables.",
+        "meme": {
+          "templateId": "roll-safe",
+          "captions": {
+            "top": "Can't break the schema",
+            "bottom": "If there is no schema"
+          },
+          "alt": "Roll Safe meme of a man tapping his temple. Top: Can't break the schema. Bottom: If there is no schema."
+        }
+      },
+      {
+        "heading": "Picking one",
+        "body": "Choose SQL when you need strong consistency and many relationships, like payments. A NoSQL store can fit better for very large scale, fast-changing shapes or simple lookups like caching. Many apps happily use both, and modern SQL databases can also store JSON.",
+        "meme": {
+          "templateId": "two-buttons",
+          "captions": {
+            "left": "SQL",
+            "right": "NoSQL",
+            "person": "Me designing my first app"
+          },
+          "alt": "Two Buttons meme. Left button: SQL. Right button: NoSQL. The sweating man: Me designing my first app."
+        }
+      }
+    ],
+    "example": "An online shop keeps customers, orders and payments in PostgreSQL, because money needs strict rules. It keeps shopping carts and sessions in Redis, because they change constantly and need super fast lookups.",
+    "keyTerms": [
+      {
+        "term": "Schema",
+        "meaning": "The defined structure of the data: tables, columns and types."
+      },
+      {
+        "term": "Relational database",
+        "meaning": "A database of tables linked by keys, queried with SQL."
+      },
+      {
+        "term": "Document database",
+        "meaning": "A NoSQL database that stores JSON-like documents."
+      },
+      {
+        "term": "Transaction",
+        "meaning": "A group of changes that all succeed or all fail together."
+      }
+    ],
+    "takeaways": [
+      "SQL databases are tables with a fixed structure and powerful joins.",
+      "NoSQL covers several kinds of databases with more flexible shapes.",
+      "Pick by your data and access patterns; using both is normal."
+    ],
+    "relatedSlugs": [
+      "database-indexes",
+      "caching",
+      "rest-apis"
+    ]
+  },
+  {
+    "slug": "database-indexes",
+    "title": "Database Indexes",
+    "category": "Databases",
+    "tldr": "An index is a sorted lookup structure that lets a database find rows fast instead of reading the whole table.",
+    "eli5": "Finding a word in a book by reading every page takes forever. The index at the back tells you the exact page. A database index does the same for rows: it points straight to where the data is.",
+    "sections": [
+      {
+        "heading": "Without an index: read everything",
+        "body": "If you search users by email and there's no index on email, the database checks every single row. That's called a full table scan. With ten rows it's instant; with ten million it's painfully slow.",
+        "meme": {
+          "templateId": "server-fire",
+          "captions": {
+            "top": "WHERE email = ?",
+            "bottom": "Scans 10 million rows"
+          },
+          "alt": "Cartoon of a server on fire. Top: WHERE email = ? Bottom: Scans 10 million rows."
+        }
+      },
+      {
+        "heading": "How an index helps",
+        "body": "Most indexes are B-trees: the values are kept sorted in a tree, so the database jumps to the right spot in a few steps. Finding one email among millions takes a handful of reads. Indexes also speed up sorting and range queries, like dates between two days.",
+        "meme": {
+          "templateId": "itni-khushi",
+          "captions": {
+            "top": "Index lagaya, query 5s se 5ms ho gayi"
+          },
+          "alt": "Man wiping happy tears with the subtitle 'Itni khushi mujhe aaj tak nahi hui', top caption: Index lagaya, query 5s se 5ms ho gayi."
+        }
+      },
+      {
+        "heading": "Indexes aren't free",
+        "body": "Every index takes disk space and must be updated on each insert, update and delete, so writes get a bit slower. Add indexes for the columns you actually filter, join or sort by. EXPLAIN shows whether a query uses an index.",
+        "meme": {
+          "templateId": "distracted-boyfriend",
+          "captions": {
+            "new": "An index on every column",
+            "person": "Me",
+            "current": "Fast writes"
+          },
+          "alt": "Distracted Boyfriend meme. The woman in red: an index on every column. The boyfriend: me. The girlfriend: fast writes."
+        }
+      }
+    ],
+    "example": "A login page looks up users by email on every sign-in. A unique index on the email column keeps that lookup fast as the site grows, and it also stops two accounts from using the same email.",
+    "keyTerms": [
+      {
+        "term": "Full table scan",
+        "meaning": "Reading every row to find matches."
+      },
+      {
+        "term": "B-tree",
+        "meaning": "A sorted tree structure most database indexes use."
+      },
+      {
+        "term": "Unique index",
+        "meaning": "An index that also forbids duplicate values."
+      },
+      {
+        "term": "EXPLAIN",
+        "meaning": "A command that shows how the database plans to run a query."
+      }
+    ],
+    "takeaways": [
+      "Indexes let the database jump to rows instead of scanning everything.",
+      "They speed up reads but slightly slow down writes.",
+      "Index the columns you filter, join and sort by, and check with EXPLAIN."
+    ],
+    "relatedSlugs": [
+      "sql-vs-nosql",
+      "caching",
+      "rest-apis"
+    ]
+  },
+  {
+    "slug": "https",
+    "title": "HTTPS",
+    "category": "Security",
+    "tldr": "HTTPS is HTTP sent through an encrypted TLS connection, so nobody in between can read or change what you send.",
+    "eli5": "Sending data over plain HTTP is like sending a postcard: every mail worker can read it. HTTPS is like a locked box that only you and the website have keys for. Mail workers can carry it, but they can't open it.",
+    "sections": [
+      {
+        "heading": "The problem with plain HTTP",
+        "body": "Plain HTTP travels as readable text. Anyone on the same café Wi-Fi, or any network in the middle, could read your passwords or even change the page you receive. HTTPS wraps the same HTTP in encryption.",
+        "meme": {
+          "templateId": "baburao-dhak-dhak",
+          "captions": {
+            "top": "Login form over plain HTTP on café Wi-Fi"
+          },
+          "alt": "Baburao from Hera Pheri saying 'Mereko toh aisa dhak-dhak horela hai', with the top caption: Login form over plain HTTP on café Wi-Fi."
+        }
+      },
+      {
+        "heading": "Certificates prove who you're talking to",
+        "body": "Encryption is useless if you're talking to an impostor. So the site shows a certificate, signed by a certificate authority your browser trusts, proving it really owns that domain. If the check fails, the browser shows a big warning.",
+        "meme": {
+          "templateId": "bug-hunt",
+          "captions": {
+            "top": "Browser checking the certificate",
+            "bottom": "Is this really your-bank.com?"
+          },
+          "alt": "Cartoon magnifying glass inspecting a ladybug. Top: Browser checking the certificate. Bottom: Is this really your-bank.com?"
+        }
+      },
+      {
+        "heading": "The TLS handshake",
+        "body": "When you connect, the browser and server do a quick handshake: the server proves its identity, and both sides agree on fresh secret keys. After that, everything is encrypted with those keys, and HTTP works exactly as before inside the tunnel.",
+        "meme": {
+          "templateId": "epic-handshake",
+          "captions": {
+            "left": "Browser",
+            "middle": "TLS: fresh secret keys",
+            "right": "Server"
+          },
+          "alt": "Epic Handshake meme. Left arm: browser. Right arm: server. The hands: TLS handshake, fresh secret keys."
+        }
+      }
+    ],
+    "example": "Free certificate services like Let's Encrypt let any site switch to HTTPS automatically. Browsers now mark plain HTTP pages as \"Not secure\", and many features, like the camera and service workers, only work over HTTPS.",
+    "keyTerms": [
+      {
+        "term": "TLS",
+        "meaning": "The encryption protocol that HTTPS runs on."
+      },
+      {
+        "term": "Certificate",
+        "meaning": "A signed file proving a server owns a domain."
+      },
+      {
+        "term": "Certificate authority",
+        "meaning": "A trusted organisation that signs certificates."
+      },
+      {
+        "term": "Handshake",
+        "meaning": "The first steps of a connection where keys are agreed."
+      }
+    ],
+    "takeaways": [
+      "HTTPS is regular HTTP inside an encrypted TLS connection.",
+      "Certificates prove you're talking to the real site.",
+      "Every site should use HTTPS; certificates can be free."
+    ],
+    "relatedSlugs": [
+      "how-dns-works",
+      "jwt",
+      "rest-apis"
+    ]
+  },
+  {
+    "slug": "large-language-models",
+    "title": "Large Language Models (LLMs)",
+    "category": "AI/ML",
+    "tldr": "An LLM is an AI trained on huge amounts of text to predict the next piece of text, which lets it write, answer and summarise.",
+    "eli5": "Imagine a friend who has read millions of books and is amazing at finishing your sentences. Ask them anything and they keep finishing the sentence, one word at a time, until they've written a whole answer. That's roughly how an LLM talks.",
+    "sections": [
+      {
+        "heading": "Predicting the next token",
+        "body": "LLMs read and write in tokens, small chunks of text like a word or part of a word. Given everything so far, the model predicts which token likely comes next, adds it, and repeats. Whole essays come out one token at a time.",
+        "meme": {
+          "templateId": "expanding-brain",
+          "captions": {
+            "level1": "Predict the next word",
+            "level2": "Predict the next sentence",
+            "level3": "Write a whole essay",
+            "level4": "It's still just the next token, on repeat"
+          },
+          "alt": "Expanding Brain meme. Level 1: predict the next word. Level 2: predict the next sentence. Level 3: write a whole essay. Level 4, the galaxy brain: it's still just the next token, again and again."
+        }
+      },
+      {
+        "heading": "Training and fine-tuning",
+        "body": "First the model learns patterns of language from a massive amount of text. Then it is fine-tuned, often with human feedback, to follow instructions and be helpful and safe. The \"large\" refers to the billions of numbers (parameters) it learned.",
+        "meme": {
+          "templateId": "drake",
+          "captions": {
+            "no": "Raw model: just continues text",
+            "yes": "Fine-tuned: follows instructions"
+          },
+          "alt": "Drake meme. Rejecting: a raw model that just continues text. Preferring: a fine-tuned model that follows instructions."
+        }
+      },
+      {
+        "heading": "Confident isn't the same as correct",
+        "body": "Because an LLM predicts likely text, it can produce answers that sound right but are wrong, called hallucinations. It also only knows what it saw in training, unless you give it fresh information in the prompt. Always double-check important facts.",
+        "meme": {
+          "templateId": "surprised-pikachu",
+          "captions": {
+            "top": "Didn't fact-check the AI. Report cites fake papers"
+          },
+          "alt": "Surprised Pikachu meme, captioned: Didn't fact-check the AI. The report cites papers that don't exist."
+        }
+      }
+    ],
+    "example": "A support team puts their help articles into the prompt of an LLM. Customers ask questions in plain words and get answers based on those articles, while tricky cases are handed to a human.",
+    "keyTerms": [
+      {
+        "term": "Token",
+        "meaning": "A small chunk of text the model reads and writes."
+      },
+      {
+        "term": "Prompt",
+        "meaning": "The text you give the model to respond to."
+      },
+      {
+        "term": "Context window",
+        "meaning": "How much text the model can consider at once."
+      },
+      {
+        "term": "Hallucination",
+        "meaning": "A confident answer that is actually wrong or made up."
+      }
+    ],
+    "takeaways": [
+      "LLMs generate text by predicting the next token, again and again.",
+      "Fine-tuning turns a text predictor into a helpful assistant.",
+      "Check important facts: LLMs can sound sure and still be wrong."
+    ],
+    "relatedSlugs": [
+      "rest-apis",
+      "caching",
+      "https"
+    ]
+  },
+  {
+    "slug": "caching",
+    "title": "Caching",
+    "category": "Backend",
+    "tldr": "A cache keeps a copy of data that's slow to get, so the next request can be answered fast from the copy.",
+    "eli5": "If your mum asks what's for dinner every day, you might write it on the fridge. Now anyone can check the fridge instead of asking her. A cache is that note on the fridge: quick to read, but someone must update it when dinner changes.",
+    "sections": [
+      {
+        "heading": "Why cache?",
+        "body": "Some work is slow or expensive: a big database query, a call to another service, building a whole page. If many people ask for the same thing, you can do the work once, save the result and hand out copies. Responses get faster and servers do less work.",
+        "meme": {
+          "templateId": "irrfan-no-yes",
+          "captions": {
+            "no": "Same slow query 1000 baar",
+            "yes": "Ek baar query, phir cache"
+          },
+          "alt": "Irrfan Khan no/yes meme. No: same slow query 1000 baar. Yes: ek baar query, phir cache."
+        }
+      },
+      {
+        "heading": "Caches are everywhere",
+        "body": "Your browser caches images, CDNs cache pages close to users, apps cache data in memory or in Redis, and databases cache hot data too. Each layer saves a trip to something slower behind it.",
+        "meme": {
+          "templateId": "amitabh-main-aaj-bhi",
+          "captions": {
+            "top": "Main aaj bhi same image do baar download nahi karta",
+            "bottom": "Browser cache hai na"
+          },
+          "alt": "Amitabh Bachchan from Deewaar looking proud. Top: Main aaj bhi same image do baar download nahi karta. Bottom: Browser cache hai na."
+        }
+      },
+      {
+        "heading": "The hard part: stale data",
+        "body": "A copy can get out of date when the real data changes. You either let entries expire after a set time (TTL) or clear them on purpose when data changes, called invalidation. Get it wrong and users see old prices or old posts.",
+        "meme": {
+          "templateId": "woman-yelling-at-cat",
+          "captions": {
+            "woman": "I FIXED THE TYPO!",
+            "cat": "Cache: serving yesterday's page"
+          },
+          "alt": "Woman yelling at a cat meme. The woman: I FIXED THE TYPO! The cat: Cache, serving yesterday's page."
+        }
+      }
+    ],
+    "example": "This very site caches lessons: the first visitor's request reads the database, and everyone after gets the saved copy. When a lesson changes, the code clears that lesson's cache tag so the next visitor gets the new version.",
+    "keyTerms": [
+      {
+        "term": "Cache hit",
+        "meaning": "The data was in the cache, so the answer was fast."
+      },
+      {
+        "term": "Cache miss",
+        "meaning": "The data wasn't cached, so the slow source was asked."
+      },
+      {
+        "term": "TTL",
+        "meaning": "How long a cached copy may be used before it expires."
+      },
+      {
+        "term": "Invalidation",
+        "meaning": "Clearing cached data on purpose because it changed."
+      }
+    ],
+    "takeaways": [
+      "Caching trades a bit of freshness for a lot of speed.",
+      "Caches exist at many layers: browser, CDN, app, database.",
+      "Plan how cached data gets updated before you add a cache."
+    ],
+    "relatedSlugs": [
+      "database-indexes",
+      "how-dns-works",
+      "rest-apis"
+    ]
+  },
+  {
+    "slug": "kubernetes",
+    "title": "Kubernetes",
+    "category": "DevOps & Cloud",
+    "tldr": "Kubernetes runs and manages lots of containers across many machines, restarting, scaling and updating them for you.",
+    "eli5": "If containers are shipping boxes, Kubernetes is the harbour master. You say \"I always want five boxes of this on the dock\", and the harbour master keeps it that way: replacing broken boxes and moving them to free space.",
+    "sections": [
+      {
+        "heading": "Why you'd need it",
+        "body": "Running one container by hand is easy. Running hundreds across many servers, and replacing them when they crash, is not. Kubernetes (often written K8s) is an orchestrator: it decides where containers run and keeps them healthy.",
+        "meme": {
+          "templateId": "abhi-maza-ayega",
+          "captions": {
+            "top": "200 containers, sab haath se manage karne hain"
+          },
+          "alt": "Grinning man rubbing his hands with the subtitle 'Abhi maza ayega na bhidu', top caption: 200 containers, sab haath se manage karne hain."
+        }
+      },
+      {
+        "heading": "Desired state",
+        "body": "You don't give Kubernetes step-by-step commands. You describe what you want, like \"3 copies of this app\", in a YAML file. Kubernetes keeps comparing reality with that description and fixes any difference, for example by starting a new copy when one dies.",
+        "meme": {
+          "templateId": "roll-safe",
+          "captions": {
+            "top": "Can't have crashed apps",
+            "bottom": "If Kubernetes restarts them for you"
+          },
+          "alt": "Roll Safe meme of a man tapping his temple. Top: Can't have crashed apps. Bottom: If Kubernetes restarts them for you."
+        }
+      },
+      {
+        "heading": "Pods, Deployments and Services",
+        "body": "A Pod is the smallest unit: one or more containers running together. A Deployment keeps the right number of Pods running and rolls out updates gradually. A Service gives a set of Pods one stable address, because Pods come and go.",
+        "meme": {
+          "templateId": "panik-kalm-panik",
+          "captions": {
+            "panik1": "My pod restarted with a new IP",
+            "kalm": "The Service keeps one stable address",
+            "panik2": "I hard-coded the pod's IP"
+          },
+          "alt": "Panik Kalm Panik meme. Panik: my pod restarted with a new IP. Kalm: the Service keeps one stable address. Panik: I hard-coded the pod's IP."
+        }
+      }
+    ],
+    "example": "During a big sale, a shop's traffic triples. Kubernetes notices the load and starts more Pods of the web app, then removes them when traffic drops, so the shop only pays for what it needs.",
+    "keyTerms": [
+      {
+        "term": "Orchestrator",
+        "meaning": "A system that schedules and manages many containers."
+      },
+      {
+        "term": "Pod",
+        "meaning": "The smallest unit Kubernetes runs: one or more containers."
+      },
+      {
+        "term": "Deployment",
+        "meaning": "Keeps a set number of Pods running and handles updates."
+      },
+      {
+        "term": "Service",
+        "meaning": "A stable network address for a group of Pods."
+      }
+    ],
+    "takeaways": [
+      "Kubernetes manages containers across many machines for you.",
+      "You describe the desired state; Kubernetes keeps reality matching it.",
+      "Pods run containers, Deployments manage Pods, Services give them a stable address."
+    ],
+    "relatedSlugs": [
+      "docker",
+      "caching",
+      "rest-apis"
+    ]
+  }
+]

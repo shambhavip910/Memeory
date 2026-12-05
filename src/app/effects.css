@@ -6,6 +6,7 @@
    3. Liquid glass    - the `liquid-glass` class for frosted cards/nav
    4. Follow text     - letters that trail the cursor in the hero
    5. Theme switch    - circle reveal when you toggle the flashlight
+   6. Book flip       - lesson sections turn like pages of a comic book
 
    Accessibility rules we stick to:
    - Effects are decoration only, always aria-hidden, never block clicks.
@@ -209,4 +210,41 @@
 .theme-switching::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
+}
+
+/* ---------- 6. Book flip (lesson pages) ---------- */
+/* lesson-book.tsx puts one of these classes on the page you just turned to.
+   The page swings in around its spine (left edge going forward, right edge
+   going back), like turning a page in a comic book. */
+
+.book-stage {
+  perspective: 1600px;
+}
+
+.book-flip-next {
+  transform-origin: left center;
+  animation: book-flip-next 0.55s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+.book-flip-prev {
+  transform-origin: right center;
+  animation: book-flip-prev 0.55s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+@keyframes book-flip-next {
+  from { transform: rotateY(-75deg); opacity: 0; }
+  to { transform: rotateY(0); opacity: 1; }
+}
+
+@keyframes book-flip-prev {
+  from { transform: rotateY(75deg); opacity: 0; }
+  to { transform: rotateY(0); opacity: 1; }
+}
+
+/* Reduced motion: the page just swaps, no swinging. */
+@media (prefers-reduced-motion: reduce) {
+  .book-flip-next,
+  .book-flip-prev {
+    animation: none;
+  }
 }

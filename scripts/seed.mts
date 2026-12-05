@@ -1,10 +1,15 @@
-// Loads the starter cartoons (public/memes/*.svg) into the meme library.
+// Loads the starter content:
+//   - the starter cartoons (public/memes/*.svg) into the meme library
+//   - the starter lessons (scripts/starter-lessons.json), free to read
+//     without any AI credentials
 //   npm run db:seed
 //
-// Safe to run again: templates that already exist are skipped, so your
+// Safe to run again: anything that already exists is skipped, so your
 // edits are never overwritten. Like make-admin, this runs outside Next.js,
 // so it talks to Postgres directly with the `pg` driver.
+import { readFile } from "node:fs/promises";
 import pg from "pg";
+import { lessonContentSchema, SLUG_PATTERN } from "../src/lib/lessons/content.ts";
 
 const topBottom = [
   { id: "top", label: "Top text", x: 4, y: 3, w: 92, h: 24 },
@@ -74,6 +79,45 @@ try {
     added += result.rowCount ?? 0;
   }
   console.log(`Added ${added} starter cartoon(s); ${starters.length - added} were already there.`);
+
+  // Starter lessons: checked against the same rules as AI-written ones.
+  const starterLessons: unknown[] = JSON.parse(await readFile(new URL("./starter-lessons.json", import.meta.url), "utf8"));
+  let addedLessons = 0;
+  let updatedLessons = 0;
+  for (const raw of starterLessons) {
+    const slug = (raw as { slug?: string }).slug ?? "";
+    const lesson = lessonContentSchema.safeParse(raw);
+    if (!SLUG_PATTERN.test(slug) || !lesson.success) {
+      throw new Error(`Starter lesson "${slug}" breaks the lesson rules: ${lesson.error?.message ?? "bad slug"}`);
+    }
+    const l = lesson.data;
+    const result = await client.query(
+      `insert into lessons
+         (slug, title, category, tldr, eli5, sections, example, key_terms, takeaways, related_slugs, generated_by)
+       values ($1, $2, $3, $4, $5, $6::jsonb, $7, $8::jsonb, $9::jsonb, $10, 'starter')
+       -- Already there? Refresh it with this file's version, but ONLY if it's
+       -- still an untouched starter (never overwrite an edited/AI lesson).
+       on conflict (slug) do update set
+         title = excluded.title, category = excluded.category, tldr = excluded.tldr,
+         eli5 = excluded.eli5, sections = excluded.sections, example = excluded.example,
+         key_terms = excluded.key_terms, takeaways = excluded.takeaways,
+         related_slugs = excluded.related_slugs, updated_at = now()
+       where lessons.generated_by = 'starter' and lessons.version = 1
+         and (lessons.title, lessons.category, lessons.tldr, lessons.eli5, lessons.sections, lessons.example,
+              lessons.key_terms, lessons.takeaways, lessons.related_slugs)
+             is distinct from (excluded.title, excluded.category, excluded.tldr, excluded.eli5, excluded.sections,
+              excluded.example, excluded.key_terms, excluded.takeaways, excluded.related_slugs)
+       returning (xmax = 0) as inserted`,
+      [slug, l.title, l.category, l.tldr, l.eli5, JSON.stringify(l.sections), l.example,
+       JSON.stringify(l.keyTerms), JSON.stringify(l.takeaways), l.relatedSlugs],
+    );
+    // xmax = 0 is Postgres's way of saying "this row was inserted, not updated".
+    if (result.rows[0]?.inserted) addedLessons++;
+    else if (result.rowCount) updatedLessons++;
+  }
+  console.log(
+    `Starter lessons: ${addedLessons} added, ${updatedLessons} updated, ${starterLessons.length - addedLessons - updatedLessons} unchanged.`,
+  );
 } finally {
   await client.end();
 }

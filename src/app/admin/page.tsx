@@ -2,7 +2,7 @@ import { count } from "drizzle-orm";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { db } from "@/db";
-import { memeTemplates, user } from "@/db/schema";
+import { lessons, memeTemplates, user } from "@/db/schema";
 import { requireAdmin } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Admin" };
@@ -26,9 +26,10 @@ export default function AdminPage() {
 
 async function AdminDashboard() {
   const admin = await requireAdmin();
-  const [[users], [memes]] = await Promise.all([
+  const [[users], [memes], [lessonCount]] = await Promise.all([
     db.select({ total: count() }).from(user),
     db.select({ total: count() }).from(memeTemplates),
+    db.select({ total: count() }).from(lessons),
   ]);
 
   return (
@@ -39,7 +40,7 @@ async function AdminDashboard() {
       <ul className="grid gap-4 sm:grid-cols-3">
         <Stat label="Users" value={users.total} />
         <Stat label="Meme templates" value={memes.total} />
-        <Stat label="Lessons" value="M4" />
+        <Stat label="Lessons" value={lessonCount.total} />
       </ul>
     </>
   );

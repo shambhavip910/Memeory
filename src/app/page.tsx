@@ -1,7 +1,11 @@
+import Link from "next/link";
 import { FollowText } from "@/components/effects/follow-text";
 import { Meme } from "@/components/meme";
 import { ToastDemo } from "@/components/toast-demo";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { getRecentLessons } from "@/lib/lessons/queries";
 import { getActiveMemeTemplates } from "@/lib/memes";
 
 // PAGE: app/page.tsx is the "/" route. It's a SERVER COMPONENT, so this whole
@@ -39,8 +43,8 @@ const effects = [
   {
     emoji: "📖",
     name: "Book flip",
-    where: "Lesson pages · Milestone 4",
-    how: "Flip through a lesson's sections like pages of a comic book.",
+    where: "Lesson pages",
+    how: "Open any lesson below and flip through its sections like a comic book.",
   },
 ];
 
@@ -63,18 +67,21 @@ export default function HomePage() {
         text="learn it. meme it. remember it."
         className="liquid-glass rounded-3xl px-6 py-14 sm:px-12 sm:py-20"
       >
-        <Badge variant="secondary">Milestone 3 · meme library</Badge>
+        <Badge variant="secondary">Milestone 4 · lessons</Badge>
         <h1 className="mt-4 max-w-2xl text-4xl font-extrabold sm:text-6xl">
           Tech topics, explained with <span className="text-primary">memes</span>.
         </h1>
         <p className="mt-4 max-w-xl text-lg text-muted-foreground">
           Bite-sized lessons in simple words, where every idea comes with a meme so it actually
-          sticks. Lessons, search and your workspace arrive in the next milestones.
+          sticks. Search and your workspace arrive in the next milestones.
         </p>
-        <div className="mt-8">
+        <TopicForm />
+        <div className="mt-6">
           <ToastDemo />
         </div>
       </FollowText>
+
+      <LessonList />
 
       <MemeShowcase />
 
@@ -110,7 +117,7 @@ export default function HomePage() {
                 {i + 1}
               </span>
               <span className="font-medium">{milestone}</span>
-              {i === 2 && <Badge className="ml-auto">you are here</Badge>}
+              {i === 3 && <Badge className="ml-auto">you are here</Badge>}
             </li>
           ))}
         </ol>
@@ -119,21 +126,29 @@ export default function HomePage() {
   );
 }
 
-// Demo captions for the starter cartoons. In Milestone 4 the AI writes
-// captions like these for every lesson section.
+// Demo captions for a few library templates (English + Hindi). Lessons get
+// captions like these for every section.
 const demoCaptions: Record<string, Record<string, string>> = {
+  drake: { no: "Reading the docs", yes: "Reading a meme about the docs" },
+  "baburao-dhak-dhak": { top: "Deploying on a Friday evening" },
+  "woman-yelling-at-cat": { woman: "WHY IS IT UNDEFINED?!", cat: "You never returned anything" },
+  "rasode-mein-kaun-tha": { top: "Main branch pe direct push", bottom: "Kisne kiya?" },
+  "expanding-brain": {
+    level1: "console.log",
+    level2: "console.log(\"here\")",
+    level3: "console.log(\"here 2\")",
+    level4: "Actually using the debugger",
+  },
   "robot-shrug": { top: "My code works", bottom: "I have no idea why" },
-  "server-fire": { top: "Deployed on a Friday", bottom: "Everything is fine" },
-  "bug-hunt": { top: "console.log(\"here\")", bottom: "console.log(\"here 2\")" },
-  "two-doors": { left: "var", right: "const" },
-  "lightbulb-moment": { top: "When recursion", bottom: "Finally clicks" },
 };
 
 // Reads the meme library through getActiveMemeTemplates(), which is cached
 // ("use cache" in src/lib/memes.ts). That's why this page can still be
 // pre-built: the database isn't asked on every visit.
 async function MemeShowcase() {
-  const templates = (await getActiveMemeTemplates()).slice(0, 6);
+  // Only the templates we wrote demo captions for, in that order.
+  const byId = new Map((await getActiveMemeTemplates()).map((template) => [template.id, template]));
+  const templates = Object.keys(demoCaptions).flatMap((id) => byId.get(id) ?? []);
   if (templates.length === 0) return null;
 
   return (
@@ -149,11 +164,62 @@ async function MemeShowcase() {
           <li key={template.id} className="liquid-glass rounded-3xl p-3">
             <Meme
               template={template}
-              captions={
-                demoCaptions[template.id] ??
-                Object.fromEntries(template.captionSlots.map((slot) => [slot.id, slot.label]))
-              }
+              captions={demoCaptions[template.id]}
             />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+// A plain HTML form: submitting it goes to /learn/start?topic=..., a Route
+// Handler (src/app/learn/start/route.ts) that sends you on to the lesson.
+// Works with no JavaScript at all. Milestone 5 swaps in live suggestions.
+function TopicForm() {
+  return (
+    <form action="/learn/start" method="get" className="mt-8 flex max-w-xl flex-col gap-3 sm:flex-row">
+      <label htmlFor="topic" className="sr-only">
+        Tech topic
+      </label>
+      <Input
+        id="topic"
+        name="topic"
+        required
+        maxLength={80}
+        placeholder="Try “Docker”, “JWT” or “React hooks”"
+        className="h-11 flex-1 rounded-xl bg-background/70 px-4 text-base"
+      />
+      <Button type="submit" size="lg" className="h-11 rounded-xl px-6 text-base">
+        Learn it
+      </Button>
+    </form>
+  );
+}
+
+// getRecentLessons() is cached ("use cache"), so this list is part of the
+// pre-built page. Generating a lesson calls updateTag("lessons") to refresh it.
+async function LessonList() {
+  const lessons = await getRecentLessons();
+  if (lessons.length === 0) return null;
+
+  return (
+    <section aria-labelledby="lessons-heading">
+      <h2 id="lessons-heading" className="text-3xl font-bold">
+        Lessons ready to read
+      </h2>
+      <p className="mt-2 text-muted-foreground">Newest first. Each one is a 3–5 minute read.</p>
+      <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {lessons.map((lesson) => (
+          <li key={lesson.slug}>
+            <Link
+              href={`/learn/${lesson.slug}`}
+              className="liquid-glass block h-full rounded-3xl p-6 transition-transform hover:-translate-y-1"
+            >
+              <p className="text-sm font-medium text-primary">{lesson.category}</p>
+              <h3 className="mt-1 text-xl font-bold">{lesson.title}</h3>
+              <p className="mt-2 line-clamp-3 text-muted-foreground">{lesson.tldr}</p>
+            </Link>
           </li>
         ))}
       </ul>

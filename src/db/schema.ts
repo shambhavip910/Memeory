@@ -1,4 +1,4 @@
-import { bigint, boolean, index, integer, jsonb, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { bigint, boolean, date, index, integer, jsonb, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 
 // THE DATABASE SHAPE, written in TypeScript.
 // After changing this file:
@@ -33,6 +33,10 @@ export const user = pgTable("user", {
   // "user" or "admin". Only an admin can open /admin.
   // New sign-ups are always "user"; see scripts/make-admin.mts.
   role: text("role", { enum: ["user", "admin"] }).default("user").notNull(),
+  // Milestone 4: how many NEW lessons this user created today (max 10/day).
+  // generationsDate says which day the count belongs to; a new day resets it.
+  generationsToday: integer("generations_today").default(0).notNull(),
+  generationsDate: date("generations_date"),
   ...timestamps,
 });
 
@@ -146,8 +150,55 @@ export const memeTemplates = pgTable("meme_templates", {
 export type MemeTemplate = typeof memeTemplates.$inferSelect;
 
 // ---------------------------------------------------------------------------
+// Milestone 4 · Lessons
+// ---------------------------------------------------------------------------
+
+// One meme inside a lesson section: which template, the text for each of
+// its caption slots, and alt text describing the finished meme.
+export type LessonMeme = {
+  templateId: string;
+  captions: Record<string, string>; // slot id -> text, e.g. { top: "...", bottom: "..." }
+  alt: string;
+};
+
+export type LessonSection = { heading: string; body: string; meme: LessonMeme };
+export type KeyTerm = { term: string; meaning: string };
+
+export const lessons = pgTable(
+  "lessons",
+  {
+    // "react-hooks": also the URL, /learn/react-hooks. One lesson per slug,
+    // so the same topic is never generated twice.
+    slug: text("slug").primaryKey(),
+    title: text("title").notNull(),
+    category: text("category").notNull(), // one of LESSON_CATEGORIES (src/lib/lessons/content.ts)
+    tldr: text("tldr").notNull(),
+    eli5: text("eli5").notNull(),
+    // Nested content is stored as JSON (jsonb): it's always read and saved
+    // together with the lesson, never searched on its own.
+    sections: jsonb("sections").$type<LessonSection[]>().notNull(),
+    example: text("example").notNull(),
+    keyTerms: jsonb("key_terms").$type<KeyTerm[]>().notNull(),
+    takeaways: jsonb("takeaways").$type<string[]>().notNull(),
+    relatedSlugs: text("related_slugs").array().notNull().default([]),
+    status: text("status", { enum: ["published", "hidden"] }).default("published").notNull(),
+    version: integer("version").default(1).notNull(),
+    // Who wrote it: "claude-opus-5-5" (live AI), "starter" (the starter set,
+    // written by Claude in advance) or "demo" (free placeholder writer).
+    generatedBy: text("generated_by").notNull(),
+    // The user who asked for it. If they delete their account, keep the lesson.
+    createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+    views: integer("views").default(0).notNull(),
+    ...timestamps,
+  },
+  (table) => [index("lessons_category_idx").on(table.category), index("lessons_created_at_idx").on(table.createdAt)],
+);
+
+export type Lesson = typeof lessons.$inferSelect;
+
+// ---------------------------------------------------------------------------
 // Coming in later milestones:
-//   M4  lessons, lesson_versions
+//   M7  lesson_versions (previous versions, for rollback)
 //   M6  notes, saved_memes
 //   M7  feedback
 //   M8  facts

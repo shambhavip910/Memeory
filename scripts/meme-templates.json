@@ -1,0 +1,711 @@
+[
+  {
+    "id": "drake",
+    "name": "Drake Hotline Bling",
+    "sourceUrl": "https://i.imgflip.com/30b1gx.jpg",
+    "altText": "Two-panel meme: on top a man in an orange jacket turns away with his hand up in refusal; below, the same man smiles and points approvingly.",
+    "usageHint": "Rejecting a worse option (top) and preferring a better one (bottom): old way vs best practice.",
+    "tags": [
+      "comparison",
+      "no-yes",
+      "preference",
+      "english"
+    ],
+    "captionSlots": [
+      {
+        "id": "no",
+        "label": "Rejected (top right)",
+        "x": 52,
+        "y": 4,
+        "w": 45,
+        "h": 42
+      },
+      {
+        "id": "yes",
+        "label": "Preferred (bottom right)",
+        "x": 52,
+        "y": 54,
+        "w": 45,
+        "h": 42
+      }
+    ]
+  },
+  {
+    "id": "two-buttons",
+    "name": "Two Buttons",
+    "sourceUrl": "https://i.imgflip.com/1g8my4.jpg",
+    "altText": "Cartoon of two red buttons on a panel, and below it a sweating man wiping his forehead, unable to choose.",
+    "usageHint": "A hard choice between two options that both seem right, or a tricky trade-off.",
+    "tags": [
+      "choice",
+      "dilemma",
+      "trade-off",
+      "english"
+    ],
+    "captionSlots": [
+      {
+        "id": "left",
+        "label": "Left button",
+        "x": 8,
+        "y": 6,
+        "w": 34,
+        "h": 13
+      },
+      {
+        "id": "right",
+        "label": "Right button",
+        "x": 44,
+        "y": 3,
+        "w": 36,
+        "h": 13
+      },
+      {
+        "id": "person",
+        "label": "The sweating person",
+        "x": 4,
+        "y": 86,
+        "w": 92,
+        "h": 12
+      }
+    ]
+  },
+  {
+    "id": "distracted-boyfriend",
+    "name": "Distracted Boyfriend",
+    "sourceUrl": "https://i.imgflip.com/1ur9b0.jpg",
+    "altText": "Stock photo of a man walking with his girlfriend, turning around to look at another woman in a red dress while his girlfriend looks at him annoyed.",
+    "usageHint": "Being tempted by something new and shiny while ignoring what you already have (new framework vs the one you use).",
+    "tags": [
+      "temptation",
+      "new-vs-old",
+      "distraction",
+      "english"
+    ],
+    "captionSlots": [
+      {
+        "id": "new",
+        "label": "The new thing (woman in red)",
+        "x": 4,
+        "y": 55,
+        "w": 34,
+        "h": 20
+      },
+      {
+        "id": "person",
+        "label": "The boyfriend",
+        "x": 40,
+        "y": 30,
+        "w": 26,
+        "h": 18
+      },
+      {
+        "id": "current",
+        "label": "The current thing (girlfriend)",
+        "x": 68,
+        "y": 55,
+        "w": 30,
+        "h": 20
+      }
+    ]
+  },
+  {
+    "id": "this-is-fine",
+    "name": "This Is Fine",
+    "sourceUrl": "https://i.imgflip.com/wxica.jpg",
+    "altText": "Two-panel cartoon of a dog in a hat sitting calmly at a table with coffee while the room around him is on fire, saying 'This is fine.'",
+    "usageHint": "Pretending everything is okay while things are clearly broken: ignored errors, tech debt, failing tests.",
+    "tags": [
+      "denial",
+      "disaster",
+      "calm",
+      "english"
+    ],
+    "captionSlots": [
+      {
+        "id": "top",
+        "label": "The situation (top left)",
+        "x": 2,
+        "y": 3,
+        "w": 46,
+        "h": 30
+      }
+    ]
+  },
+  {
+    "id": "expanding-brain",
+    "name": "Expanding Brain",
+    "sourceUrl": "https://i.imgflip.com/1jwhww.jpg",
+    "altText": "Four rows, each with a brain that glows more and more, from a small dim brain to a huge cosmic glowing brain.",
+    "usageHint": "Ideas getting smarter step by step (or ironically 'smarter'): beginner approach to expert approach.",
+    "tags": [
+      "levels",
+      "progression",
+      "galaxy-brain",
+      "english"
+    ],
+    "captionSlots": [
+      {
+        "id": "level1",
+        "label": "Small brain",
+        "x": 2,
+        "y": 2,
+        "w": 46,
+        "h": 21
+      },
+      {
+        "id": "level2",
+        "label": "Bigger brain",
+        "x": 2,
+        "y": 27,
+        "w": 46,
+        "h": 21
+      },
+      {
+        "id": "level3",
+        "label": "Glowing brain",
+        "x": 2,
+        "y": 52,
+        "w": 46,
+        "h": 21
+      },
+      {
+        "id": "level4",
+        "label": "Galaxy brain",
+        "x": 2,
+        "y": 77,
+        "w": 46,
+        "h": 21
+      }
+    ]
+  },
+  {
+    "id": "gru-plan",
+    "name": "Gru's Plan",
+    "sourceUrl": "https://i.imgflip.com/26jxvz.jpg",
+    "altText": "Four-panel cartoon: a bald villain proudly presents a plan on a flip chart in three steps, then stares confused at the fourth step.",
+    "usageHint": "A plan that sounds great until the last step reveals a problem (e.g. 'store passwords... in plain text').",
+    "tags": [
+      "plan",
+      "oops",
+      "steps",
+      "english"
+    ],
+    "captionSlots": [
+      {
+        "id": "step1",
+        "label": "Step 1 board",
+        "x": 28,
+        "y": 8,
+        "w": 19,
+        "h": 37
+      },
+      {
+        "id": "step2",
+        "label": "Step 2 board",
+        "x": 78,
+        "y": 8,
+        "w": 19,
+        "h": 37
+      },
+      {
+        "id": "step3",
+        "label": "Step 3 board",
+        "x": 28,
+        "y": 57,
+        "w": 19,
+        "h": 37
+      },
+      {
+        "id": "step4",
+        "label": "Step 4 board (the oops)",
+        "x": 78,
+        "y": 57,
+        "w": 19,
+        "h": 37
+      }
+    ]
+  },
+  {
+    "id": "is-this-a-pigeon",
+    "name": "Is This A Pigeon?",
+    "sourceUrl": "https://i.imgflip.com/1o00in.jpg",
+    "altText": "Anime still of a man in glasses gesturing at a butterfly, mistakenly asking if it is a pigeon.",
+    "usageHint": "Confusing one thing for another, a common misconception (e.g. thinking HTML is a programming language).",
+    "tags": [
+      "misconception",
+      "confusion",
+      "mistake",
+      "english"
+    ],
+    "captionSlots": [
+      {
+        "id": "thing",
+        "label": "The butterfly",
+        "x": 60,
+        "y": 4,
+        "w": 38,
+        "h": 22
+      },
+      {
+        "id": "person",
+        "label": "The man",
+        "x": 4,
+        "y": 18,
+        "w": 40,
+        "h": 20
+      },
+      {
+        "id": "question",
+        "label": "Is this a ...? (bottom)",
+        "x": 4,
+        "y": 78,
+        "w": 92,
+        "h": 20
+      }
+    ]
+  },
+  {
+    "id": "woman-yelling-at-cat",
+    "name": "Woman Yelling At Cat",
+    "sourceUrl": "https://i.imgflip.com/345v97.jpg",
+    "altText": "Two side-by-side photos: a woman angrily pointing and yelling, and a confused white cat sitting at a dinner table in front of a plate of salad.",
+    "usageHint": "An argument where one side is upset and the other is calmly confused: a user vs an error message, a dev vs the compiler.",
+    "tags": [
+      "argument",
+      "blame",
+      "confused",
+      "english"
+    ],
+    "captionSlots": [
+      {
+        "id": "woman",
+        "label": "The yelling woman (left)",
+        "x": 2,
+        "y": 3,
+        "w": 58,
+        "h": 26
+      },
+      {
+        "id": "cat",
+        "label": "The cat (right)",
+        "x": 62,
+        "y": 3,
+        "w": 36,
+        "h": 26
+      }
+    ]
+  },
+  {
+    "id": "surprised-pikachu",
+    "name": "Surprised Pikachu",
+    "sourceUrl": "https://i.imgflip.com/2kbn1e.jpg",
+    "altText": "A yellow cartoon creature with its mouth wide open in shock.",
+    "usageHint": "Being shocked by a totally predictable result: 'I skipped the tests and it broke'.",
+    "tags": [
+      "shock",
+      "predictable",
+      "surprise",
+      "english"
+    ],
+    "captionSlots": [
+      {
+        "id": "top",
+        "label": "The situation (top)",
+        "x": 4,
+        "y": 3,
+        "w": 92,
+        "h": 30
+      }
+    ]
+  },
+  {
+    "id": "roll-safe",
+    "name": "Roll Safe (Think About It)",
+    "sourceUrl": "https://i.imgflip.com/1h7in3.jpg",
+    "altText": "A man smiling and tapping his temple with one finger, as if sharing a clever idea.",
+    "usageHint": "A 'clever' trick or loophole, sometimes smart and sometimes ironically bad logic.",
+    "tags": [
+      "clever",
+      "trick",
+      "logic",
+      "english"
+    ],
+    "captionSlots": [
+      {
+        "id": "top",
+        "label": "Top text",
+        "x": 4,
+        "y": 3,
+        "w": 92,
+        "h": 24
+      },
+      {
+        "id": "bottom",
+        "label": "Bottom text",
+        "x": 4,
+        "y": 73,
+        "w": 92,
+        "h": 24
+      }
+    ]
+  },
+  {
+    "id": "spiderman-pointing",
+    "name": "Spider-Man Pointing at Spider-Man",
+    "sourceUrl": "https://i.imgflip.com/1tkjq9.jpg",
+    "altText": "Cartoon of two identical Spider-Men pointing at each other in front of a police van.",
+    "usageHint": "Two things that are actually the same, or two people blaming each other.",
+    "tags": [
+      "same",
+      "blame",
+      "duplicate",
+      "english"
+    ],
+    "captionSlots": [
+      {
+        "id": "left",
+        "label": "Left Spider-Man",
+        "x": 2,
+        "y": 70,
+        "w": 46,
+        "h": 27
+      },
+      {
+        "id": "right",
+        "label": "Right Spider-Man",
+        "x": 52,
+        "y": 70,
+        "w": 46,
+        "h": 27
+      }
+    ]
+  },
+  {
+    "id": "panik-kalm-panik",
+    "name": "Panik Kalm Panik",
+    "sourceUrl": "https://i.imgflip.com/3qqcim.png",
+    "altText": "Three rows with a bald cartoon head: panicking, then calm, then panicking again.",
+    "usageHint": "A worry, a relief, then a worse worry: 'the build failed / it was a typo / the typo is in production'.",
+    "tags": [
+      "panic",
+      "relief",
+      "three-steps",
+      "english"
+    ],
+    "captionSlots": [
+      {
+        "id": "panik1",
+        "label": "Panik (row 1)",
+        "x": 2,
+        "y": 2,
+        "w": 46,
+        "h": 30
+      },
+      {
+        "id": "kalm",
+        "label": "Kalm (row 2)",
+        "x": 2,
+        "y": 35,
+        "w": 46,
+        "h": 30
+      },
+      {
+        "id": "panik2",
+        "label": "Panik (row 3)",
+        "x": 2,
+        "y": 68,
+        "w": 46,
+        "h": 30
+      }
+    ]
+  },
+  {
+    "id": "epic-handshake",
+    "name": "Epic Handshake",
+    "sourceUrl": "https://i.imgflip.com/28j0te.jpg",
+    "altText": "Painting of two muscular arms clasping hands in an epic handshake.",
+    "usageHint": "Two different things that agree on or share one thing (e.g. frontend and backend devs agreeing on JSON).",
+    "tags": [
+      "agreement",
+      "common-ground",
+      "teamwork",
+      "english"
+    ],
+    "captionSlots": [
+      {
+        "id": "left",
+        "label": "Left arm",
+        "x": 2,
+        "y": 60,
+        "w": 36,
+        "h": 22
+      },
+      {
+        "id": "middle",
+        "label": "What they share (hands)",
+        "x": 30,
+        "y": 3,
+        "w": 40,
+        "h": 20
+      },
+      {
+        "id": "right",
+        "label": "Right arm",
+        "x": 62,
+        "y": 60,
+        "w": 36,
+        "h": 22
+      }
+    ]
+  },
+  {
+    "id": "baburao-dhak-dhak",
+    "name": "Baburao: Mereko toh aisa dhak-dhak horela hai",
+    "sourceUrl": "https://i.imgflip.com/3471uq.png",
+    "altText": "Film still from Hera Pheri: Baburao, in a white vest, nervously gesturing, with the subtitle 'Mereko toh aisa dhak-dhak horela hai'.",
+    "usageHint": "Hindi meme. Nervous, scared feeling before something risky: deploying, running a migration, a live demo. The subtitle is already on the image.",
+    "tags": [
+      "hindi",
+      "nervous",
+      "fear",
+      "hera-pheri"
+    ],
+    "captionSlots": [
+      {
+        "id": "top",
+        "label": "The situation (top)",
+        "x": 4,
+        "y": 3,
+        "w": 92,
+        "h": 22
+      }
+    ]
+  },
+  {
+    "id": "baburao-shocked",
+    "name": "Baburao shocked",
+    "sourceUrl": "https://i.imgflip.com/1zc4qc.jpg",
+    "altText": "Film still from Hera Pheri: Baburao in big glasses staring upward with a confused, shocked face.",
+    "usageHint": "Hindi meme. Confused or shocked reaction to something strange: a weird error, a huge bill, unexpected behaviour.",
+    "tags": [
+      "hindi",
+      "shock",
+      "confused",
+      "hera-pheri"
+    ],
+    "captionSlots": [
+      {
+        "id": "bottom",
+        "label": "The situation (bottom)",
+        "x": 4,
+        "y": 70,
+        "w": 92,
+        "h": 28
+      }
+    ]
+  },
+  {
+    "id": "abhi-maza-ayega",
+    "name": "Abhi maza ayega na bhidu",
+    "sourceUrl": "https://i.imgflip.com/3wjy21.jpg",
+    "altText": "Film still of a grinning man rubbing his hands with excitement, with the caption 'Abhi maza ayega na bhidu'.",
+    "usageHint": "Hindi meme. Excited about something about to get interesting (often chaos): a big refactor, a new tool, a tricky bug. The line is already on the image.",
+    "tags": [
+      "hindi",
+      "excited",
+      "chaos"
+    ],
+    "captionSlots": [
+      {
+        "id": "top",
+        "label": "The situation (top)",
+        "x": 4,
+        "y": 3,
+        "w": 92,
+        "h": 24
+      }
+    ]
+  },
+  {
+    "id": "bilkul-risk-nahi",
+    "name": "Bilkul risk nahi lene ka",
+    "sourceUrl": "https://i.imgflip.com/40uhjs.jpg",
+    "altText": "Film still from Hera Pheri: Baburao standing in a room, with the subtitle 'Bilkul risks ne lene ka'.",
+    "usageHint": "Hindi meme. Playing it safe: backups, tests, not deploying on Friday, validating input. The line is already on the image.",
+    "tags": [
+      "hindi",
+      "safety",
+      "careful",
+      "hera-pheri"
+    ],
+    "captionSlots": [
+      {
+        "id": "top",
+        "label": "The situation (top)",
+        "x": 4,
+        "y": 3,
+        "w": 92,
+        "h": 24
+      }
+    ]
+  },
+  {
+    "id": "itni-khushi",
+    "name": "Itni khushi mujhe aaj tak nahi hui",
+    "sourceUrl": "https://i.imgflip.com/42fhq0.jpg",
+    "altText": "Film still of a man wiping happy tears with a tissue while another man looks at him, subtitle 'Itni khushi mujhe aaj tak nahi hui'.",
+    "usageHint": "Hindi meme. Overjoyed, emotional relief: the bug is finally fixed, the build is green, the query got 100x faster. The line is already on the image.",
+    "tags": [
+      "hindi",
+      "happy",
+      "relief"
+    ],
+    "captionSlots": [
+      {
+        "id": "top",
+        "label": "The situation (top)",
+        "x": 4,
+        "y": 3,
+        "w": 92,
+        "h": 24
+      }
+    ]
+  },
+  {
+    "id": "rasode-mein-kaun-tha",
+    "name": "Rasode mein kaun tha?",
+    "sourceUrl": "https://i.imgflip.com/4ewh60.png",
+    "altText": "TV still of a stern woman in a sari staring sharply, from the famous 'Rasode mein kaun tha?' scene.",
+    "usageHint": "Hindi meme. Investigating who caused a problem: who broke the build, who pushed to main, which change caused the bug.",
+    "tags": [
+      "hindi",
+      "blame",
+      "investigation"
+    ],
+    "captionSlots": [
+      {
+        "id": "top",
+        "label": "Top text",
+        "x": 4,
+        "y": 3,
+        "w": 92,
+        "h": 24
+      },
+      {
+        "id": "bottom",
+        "label": "Bottom text",
+        "x": 4,
+        "y": 73,
+        "w": 92,
+        "h": 24
+      }
+    ]
+  },
+  {
+    "id": "dukh-khatam-nahi-hota",
+    "name": "Saala ye dukh kahe khatam nahi hota",
+    "sourceUrl": "https://i.imgflip.com/3p65gv.jpg",
+    "altText": "Film still of friends comforting a crying man at night, subtitle 'Saala ye dukh kahe khatam nahi hota hai be?'.",
+    "usageHint": "Hindi meme. A pain that never ends: one bug after another, endless dependency updates, merge conflicts. The line is already on the image.",
+    "tags": [
+      "hindi",
+      "sad",
+      "endless",
+      "pain"
+    ],
+    "captionSlots": [
+      {
+        "id": "top",
+        "label": "The situation (top)",
+        "x": 4,
+        "y": 3,
+        "w": 92,
+        "h": 24
+      }
+    ]
+  },
+  {
+    "id": "bhai-kya-kar-raha-hai-tu",
+    "name": "Bhai kya kar raha hai tu?",
+    "sourceUrl": "https://i.imgflip.com/668yne.jpg",
+    "altText": "TV still of a man in glasses on a sofa, hand out in disbelief, subtitle 'Bhai kya kar raha hai tu'.",
+    "usageHint": "Hindi meme. Disbelief at a bad decision: committing secrets, no backups, using == instead of ===. The line is already on the image.",
+    "tags": [
+      "hindi",
+      "disbelief",
+      "bad-idea"
+    ],
+    "captionSlots": [
+      {
+        "id": "top",
+        "label": "The bad idea (top)",
+        "x": 4,
+        "y": 3,
+        "w": 92,
+        "h": 24
+      }
+    ]
+  },
+  {
+    "id": "irrfan-no-yes",
+    "name": "Irrfan Khan No / Yes",
+    "sourceUrl": "https://i.imgflip.com/1pwo8c.jpg",
+    "altText": "Two-panel film stills: on top a man waves a hand saying no; below, the same man smiles and points yes. The right side is blank black for text.",
+    "usageHint": "Hindi meme (Drake-style). Rejecting a worse option (top) and preferring a better one (bottom). Captions in Hinglish work well.",
+    "tags": [
+      "hindi",
+      "comparison",
+      "no-yes",
+      "preference"
+    ],
+    "captionSlots": [
+      {
+        "id": "no",
+        "label": "Rejected (top right)",
+        "x": 54,
+        "y": 4,
+        "w": 44,
+        "h": 42
+      },
+      {
+        "id": "yes",
+        "label": "Preferred (bottom right)",
+        "x": 54,
+        "y": 54,
+        "w": 44,
+        "h": 42
+      }
+    ]
+  },
+  {
+    "id": "amitabh-main-aaj-bhi",
+    "name": "Main aaj bhi phenke hue paise nahi uthata",
+    "sourceUrl": "https://i.imgflip.com/5z7s5z.jpg",
+    "altText": "Film still from Deewaar: a young man in a blue shirt with a rope over his shoulder, sitting with a proud, calm look.",
+    "usageHint": "Hindi meme. Proud refusal, having principles: 'I still don't use var', 'I still don't push without tests'.",
+    "tags": [
+      "hindi",
+      "pride",
+      "principles",
+      "deewaar"
+    ],
+    "captionSlots": [
+      {
+        "id": "top",
+        "label": "Top text",
+        "x": 4,
+        "y": 3,
+        "w": 92,
+        "h": 24
+      },
+      {
+        "id": "bottom",
+        "label": "Bottom text",
+        "x": 4,
+        "y": 73,
+        "w": 92,
+        "h": 24
+      }
+    ]
+  }
+]

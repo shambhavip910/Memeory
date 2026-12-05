@@ -712,3 +712,241 @@ WHAT WE TESTED
   uploaded images load directly and through next/image -> unknown id
   shows the 404 page. Lint, type check and build pass.
   NOT tested yet: real Cloudflare R2 uploads (needs your account keys).
+
+
+=======================================================================
+MILESTONE 4 · AI lesson generation + the lesson page
+=======================================================================
+
+HOW TO TRY IT
+-------------
+  npm run db:migrate   creates the lessons table + 2 new user columns
+  npm run db:seed      loads the 12 starter lessons (safe to run again)
+  npm run dev
+
+  1. Home page: type a topic in the box, or click any card under
+     "Lessons ready to read" (Docker, JWT, DNS, Git, ...).
+  2. On a lesson, flip through the sections with Next / Previous, the dots,
+     or the left/right arrow keys. "Show all sections" lists them all.
+  3. Type a topic that has no lesson yet (e.g. "Kafka"). Logged out you see
+     a "Log in" link; logged in you get "Cook this lesson". In demo mode
+     you get a clearly marked placeholder lesson.
+
+  The 12 starter lessons are real lessons, written ahead of time and stored
+  in scripts/starter-lessons.json. They cost nothing to read: every lesson
+  is written once, saved, and then read from the database by everyone.
+
+
+DEMO MODE vs CLAUDE (how to switch the AI on)
+---------------------------------------------
+  .env.local decides who writes NEW lessons:
+    LESSON_WRITER=demo     (default) free, no AI: placeholder lessons
+    LESSON_WRITER=claude   Claude writes real lessons (about $0.10-0.15 each)
+
+  To switch Claude on:
+    1. Run `ant auth login` in your terminal (a browser sign-in to the
+       Claude Console; no key to copy). Or put ANTHROPIC_API_KEY=... in
+       .env.local instead.
+       Careful: if Claude Code ever warns that its own /login is expiring,
+       run /login in Claude Code first, or it may switch to this Console
+       sign-in and bill the conversation to that account.
+    2. Set LESSON_WRITER=claude in .env.local and restart `npm run dev`.
+    3. Placeholder (demo) lessons now show a "Write the real lesson" button
+       that replaces them with Claude's version.
+  In production: set ANTHROPIC_API_KEY as a server environment variable.
+  The terminal running the site logs the tokens each lesson used, so you
+  can see the real cost.
+
+  Money guards:
+    - only logged-in users can cook lessons, max 10 new topics each per day
+    - MAX_NEW_LESSONS_PER_DAY (default 100) caps the whole site
+    - each topic is written once; "React Hooks" and "react hooks" are the
+      same lesson (both become the slug react-hooks)
+
+
+THE GENERATION FLOW, step by step
+---------------------------------
+  You click "Cook this lesson"
+    -> generate-form.tsx calls the Server Action generateLessonAction
+       (and shows the "Cooking your lesson..." meme while it waits)
+    -> actions.ts checks you're logged in, calls generateLesson()
+    -> generate.ts:
+         1. topic -> slug
+         2. lesson already exists? done, go there
+         3. site cap + your daily limit (one SQL statement, so double clicks
+            can't sneak past)
+         4. the writer (demo or Claude) writes it
+         5. fixLessonMeme() repairs meme picks (unknown template -> another
+            one; captions put in the right slots), then lessonContentSchema
+            (Zod) checks every length and count
+         6. save to the lessons table
+       If anything fails before saving, your daily try is given back.
+    -> actions.ts calls updateTag(...) so cached pages show the new lesson,
+       then redirect()s you to /learn/<slug>
+
+
+NEW FILES
+---------
+Lesson logic (src/lib/lessons/)
+  content.ts          The SHAPE of a lesson (Zod schema), the 8 categories,
+                      toSlug() ("React Hooks" -> "react-hooks") and the
+                      reading-time estimate. Shared by everything below.
+  writers/types.ts    What a "writer" is: topic + meme library in, lesson
+                      (or "not a tech topic") out.
+  writers/demo.ts     The free writer: a labelled placeholder lesson.
+  writers/claude.ts   The AI writer. Sends the writing rules + the meme
+                      library to Claude and asks for STRUCTURED OUTPUT: the
+                      API guarantees the answer matches our schema. Handles
+                      "refusal", "too long" and API errors with friendly
+                      messages. server-only: never reaches the browser.
+  writers/index.ts    Picks the writer from LESSON_WRITER.
+  memes-for-lessons.ts  Checks/repairs the meme the writer chose, and
+                      describes the library for the AI's prompt.
+  generate.ts         The flow above.
+  queries.ts          Reading lessons, cached (see "Caching" below). Also
+                      incrementViews().
+
+Pages (src/app/learn/)
+  [slug]/page.tsx       The lesson page, or "no lesson yet" + the cook button.
+  [slug]/lesson-book.tsx  The book flip (Client Component).
+  [slug]/generate-form.tsx  The cook button + loading meme (Client Component).
+  actions.ts            The Server Action generateLessonAction.
+  start/route.ts        Route Handler: /learn/start?topic=X -> /learn/x
+
+Data
+  src/db/schema.ts      + the lessons table; user + generations_today and
+                        generations_date (for the daily limit).
+  drizzle/0002_lessons.sql   The migration for those.
+  scripts/starter-lessons.json  The 12 starter lessons.
+  scripts/seed.mts      + loads the starter lessons, checked with the same
+                        Zod schema the AI's lessons must pass.
+
+Changed
+  src/app/page.tsx      + topic box, "Lessons ready to read" list.
+  src/app/effects.css   + 6. Book flip (the page-turn animation).
+  src/lib/memes.ts      + getMemeTemplatesForLessons(): ALL templates (even
+                        deactivated ones, so old lessons still show them).
+  src/lib/session.ts    + await io() before reading the session (see below).
+  src/app/admin/page.tsx  The "Lessons" stat is a real count now.
+  tsconfig.json         + allowImportingTsExtensions, so the seed script can
+                        import content.ts.
+
+
+NEXT.JS CONCEPTS IN THIS MILESTONE
+----------------------------------
+Dynamic routes: [slug]
+  A folder named [slug] matches any value: /learn/docker, /learn/jwt, ...
+  The page receives `params`, a Promise you await to get { slug }. With
+  Cache Components the slug is only known when a request arrives, so the
+  page wraps everything that reads it in <Suspense>: the skeleton shows
+  instantly, the lesson streams in right after.
+
+generateMetadata
+  An exported async function that returns the page's <title> and
+  description. It runs on the server, so it can read the lesson: the tab
+  says "Docker · Memeory".
+
+notFound()
+  /learn/Hello%20World isn't a valid slug, so the page calls notFound() and
+  Next.js shows the 404 page (with a "noindex" tag for search engines).
+
+Server Components passing children to a Client Component
+  The lesson's sections (text + <Meme />) are rendered on the SERVER and
+  given to <LessonBook> as children. LessonBook ("use client") only adds
+  the page turning. So the browser gets the finished HTML of every section
+  and only a small bit of JavaScript for the buttons.
+
+Server Actions + useActionState (again, as in M2)
+  generateLessonAction runs on the server; the form gets back either an
+  error, a "not a tech topic" message, or a redirect to the new lesson.
+  `pending` from useActionState shows the loading meme.
+
+Caching: "use cache", cacheTag, updateTag
+  getLesson(slug) is cached with the tag "lesson-<slug>"; the lesson lists
+  with the tag "lessons". After saving a new lesson, the Server Action calls
+  updateTag("lesson-<slug>") and updateTag("lessons"), so the very next
+  page view shows it. Even "no lesson here" is cached, and is thrown away
+  the same way.
+  Note: if you change lessons directly in the database (db:studio), cached
+  pages don't know. A hard refresh in dev, or restarting the server, helps.
+
+after()
+  after(() => incrementViews(slug)) runs AFTER the page has been sent, so
+  counting views never slows anyone down.
+
+io()
+  Better Auth checks the current time to see if your session expired.
+  Cache Components wants to know whether a time read like that belongs in
+  the pre-built page or should happen per request. `await io()` says "per
+  request" (it's a login check, so obviously per request).
+
+Route Handlers (route.ts)
+  A route.ts file answers requests directly, without a page. /learn/start
+  just reads ?topic= and redirects. The home page's topic box is a plain
+  HTML form pointing there, so it works even without JavaScript.
+
+
+WHAT WE TESTED
+--------------
+  All 12 starter lessons pass the lesson rules and load -> lesson page shows
+  title, badges, date, reading time, sections, memes -> unknown topic shows
+  "no lesson yet": logged out a Log in link, logged in the cook button ->
+  cooking (demo writer) saves the lesson, redirects to it, and it appears on
+  the home page straight away (cache refreshed) -> an existing topic just
+  redirects without counting -> the 11th topic of the day is refused, and
+  the next day the count starts again -> logged-out and empty-topic requests
+  are refused -> invalid slug shows the 404 page -> /learn/start redirects.
+  Lint, type check and build pass. Test user and test lessons removed.
+  NOT tested: the real Claude writer (it costs money and needs your
+  sign-in). Try one topic after `ant auth login` and LESSON_WRITER=claude.
+  Not built yet (later milestones): Save to workspace (M6), Report /
+  suggest (M7), search suggestions (M5).
+
+
+MILESTONE 4 UPDATE · Real memes (English + Hindi)
+-------------------------------------------------
+You asked for real memes, including Hindi ones, instead of only our 5
+cartoons. So the library now also has 23 popular BLANK templates:
+  English: Drake, Two Buttons, Distracted Boyfriend, This Is Fine, Expanding
+           Brain, Gru's Plan, Is This A Pigeon, Woman Yelling At Cat,
+           Surprised Pikachu, Roll Safe, Spider-Man Pointing, Panik Kalm
+           Panik, Epic Handshake
+  Hindi:   Baburao "dhak-dhak", Baburao shocked, Abhi maza ayega na bhidu,
+           Bilkul risk nahi lene ka, Itni khushi, Rasode mein kaun tha,
+           Saala ye dukh khatam nahi hota, Bhai kya kar raha hai tu,
+           Irrfan no/yes, Amitabh "main aaj bhi"
+
+  npm run memes:import   downloads them into the meme library
+  npm run db:seed        updates the starter lessons to use them
+
+How it works
+  scripts/meme-templates.json   The list: image link, name, description
+                                (alt text), "when to use" hint, tags, and
+                                where the captions go. Only text, no images.
+  scripts/import-memes.mts      Downloads each image, checks it really is an
+                                image (by its bytes), stores it with the same
+                                saveFile() admin uploads use, and adds it to
+                                meme_templates with a source credit.
+  scripts/starter-lessons.json  Every section now uses these memes. Captions
+                                on Hindi templates are Hinglish ("Index
+                                lagaya, query 5s se 5ms ho gayi").
+  scripts/seed.mts              Now also UPDATES starter lessons when this
+                                file changes, but only untouched starters
+                                (never a lesson someone edited, never an AI
+                                lesson).
+  writers/claude.ts             The AI is told: Hinglish captions on
+                                templates tagged "hindi", English elsewhere;
+                                prefer real memes over the cartoons.
+
+Why the images are NOT in GitHub
+  These pictures belong to their owners (film studios, TV channels,
+  photographers). Your repo is public, so they stay out of it: locally they
+  live in public/uploads/ (git-ignored), and in production in Cloudflare R2.
+  Each template has a source credit. If anyone ever asks you to remove one,
+  go to /admin/memes and click Deactivate: lessons will stop getting it.
+
+Why --conditions=react-server in the import script
+  storage.ts starts with import "server-only", a guard that crashes if the
+  file is ever loaded in the browser bundle. A plain Node script looks like
+  "not the server" to that guard. The flag tells Node we're server code, so
+  the script can reuse saveFile() instead of copying it.
