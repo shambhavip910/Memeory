@@ -1,0 +1,249 @@
+/* =====================================================================
+   Memeory visual effects (imported by globals.css)
+
+   1. Sunset scroll   - light-mode sky that sets as you scroll
+   2. Flashlight mode - dark-mode light that follows your cursor
+   3. Liquid glass    - the `liquid-glass` class for frosted cards/nav
+   4. Follow text     - letters that trail the cursor in the hero
+   5. Theme switch    - circle reveal when you toggle the flashlight
+
+   Accessibility rules we stick to:
+   - Effects are decoration only, always aria-hidden, never block clicks.
+   - Background effects sit BEHIND content, so text contrast never drops.
+   - prefers-reduced-motion / touch screens get a calmer version.
+   ===================================================================== */
+
+/* ---------- 1. Sunset scroll ---------- */
+
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sky-layer {
+  position: absolute;
+  inset: 0;
+}
+
+/* All sky colours are kept very light (pastel) so dark text stays readable. */
+.sky-morning {
+  background: linear-gradient(
+    180deg,
+    oklch(0.93 0.05 230) 0%,
+    oklch(0.96 0.03 200) 40%,
+    oklch(0.97 0.035 85) 100%
+  );
+}
+
+.sky-golden {
+  opacity: 0;
+  background: linear-gradient(
+    180deg,
+    oklch(0.94 0.05 75) 0%,
+    oklch(0.92 0.07 50) 50%,
+    oklch(0.92 0.06 15) 100%
+  );
+}
+
+.sky-dusk {
+  opacity: 0;
+  background: linear-gradient(
+    180deg,
+    oklch(0.9 0.05 295) 0%,
+    oklch(0.91 0.06 340) 55%,
+    oklch(0.92 0.07 45) 100%
+  );
+}
+
+.sky-sun {
+  position: absolute;
+  top: 6vh;
+  right: 10vw;
+  width: min(34vmin, 260px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    oklch(0.97 0.08 95) 0%,
+    oklch(0.9 0.13 70) 45%,
+    oklch(0.85 0.14 45 / 0) 70%
+  );
+}
+
+@keyframes sky-golden {
+  0% { opacity: 0; }
+  45%, 100% { opacity: 1; }
+}
+
+@keyframes sky-dusk {
+  0%, 40% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes sun-set {
+  from { transform: translateY(0) scale(1); filter: hue-rotate(0deg); }
+  to { transform: translateY(62vh) scale(1.3); filter: hue-rotate(-30deg) saturate(1.3); }
+}
+
+/* Scroll-driven animations: the animation's progress follows the page's
+   scroll position instead of a clock. Browsers without support simply keep
+   the calm morning sky. */
+@supports (animation-timeline: scroll()) {
+  .sky-golden,
+  .sky-dusk,
+  .sky-sun {
+    animation-duration: auto;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: scroll(root);
+  }
+  .sky-golden { animation-name: sky-golden; }
+  .sky-dusk { animation-name: sky-dusk; }
+  .sky-sun { animation-name: sun-set; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sky-sun { animation: none; }
+}
+
+/* Dark mode swaps the sunset for a starry night. */
+.sky-night { display: none; }
+
+.dark .sky-morning,
+.dark .sky-golden,
+.dark .sky-dusk,
+.dark .sky-sun {
+  display: none;
+}
+
+.dark .sky-night {
+  display: block;
+  background:
+    radial-gradient(circle at 8% 14%, oklch(1 0 0 / 0.75) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 23% 62%, oklch(1 0 0 / 0.5) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 37% 28%, oklch(1 0 0 / 0.65) 0 1.2px, transparent 1.8px),
+    radial-gradient(circle at 52% 81%, oklch(1 0 0 / 0.45) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 64% 12%, oklch(1 0 0 / 0.7) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 78% 44%, oklch(1 0 0 / 0.55) 0 1.2px, transparent 1.8px),
+    radial-gradient(circle at 89% 73%, oklch(1 0 0 / 0.5) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 94% 22%, oklch(1 0 0 / 0.6) 0 1px, transparent 1.6px),
+    radial-gradient(ellipse 120% 70% at 50% 0%, oklch(0.27 0.07 295), transparent 70%),
+    oklch(0.15 0.03 280);
+}
+
+/* ---------- 2. Flashlight mode (dark mode only) ---------- */
+
+.flashlight {
+  /* Where the light points. JavaScript (flashlight.tsx) moves these. */
+  --fx: 50vw;
+  --fy: 22vh;
+  position: fixed;
+  inset: 0;
+  z-index: -5; /* above the sky, below all content */
+  display: none;
+  pointer-events: none;
+}
+
+.dark .flashlight { display: block; }
+
+.flashlight-glow,
+.flashlight-reveal {
+  position: absolute;
+  inset: 0;
+}
+
+.flashlight-glow {
+  background: radial-gradient(
+    circle 34rem at var(--fx) var(--fy),
+    oklch(0.78 0.15 355 / 0.2),
+    oklch(0.65 0.15 300 / 0.1) 35%,
+    transparent 70%
+  );
+}
+
+/* Hidden doodles that only show up inside the beam (a CSS mask). */
+.flashlight-reveal {
+  background-image: url("/patterns/doodles.svg");
+  background-size: 180px 180px;
+  opacity: 0.22;
+  mask-image: radial-gradient(
+    circle 15rem at var(--fx) var(--fy),
+    black 30%,
+    transparent 100%
+  );
+}
+
+/* ---------- 3. Liquid glass ---------- */
+/* Use it like any Tailwind class: <div className="liquid-glass rounded-3xl"> */
+
+@utility liquid-glass {
+  background: linear-gradient(135deg, oklch(1 0 0 / 0.62), oklch(1 0 0 / 0.3));
+  border: 1px solid oklch(1 0 0 / 0.65);
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.85),   /* bright top edge: light hitting glass */
+    inset 0 -1px 2px oklch(1 0 0 / 0.3), /* softer bottom edge */
+    0 10px 30px -8px oklch(0.35 0.08 300 / 0.2); /* soft shadow */
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+
+  @variant dark {
+    background: linear-gradient(135deg, oklch(1 0 0 / 0.11), oklch(1 0 0 / 0.04));
+    border-color: oklch(1 0 0 / 0.14);
+    box-shadow:
+      inset 0 1px 0 oklch(1 0 0 / 0.18),
+      inset 0 -1px 2px oklch(1 0 0 / 0.05),
+      0 10px 30px -8px oklch(0 0 0 / 0.5);
+  }
+
+  /* Some people turn on "Reduce transparency" in their OS settings. */
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--card);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+
+    @variant dark {
+      background: var(--card);
+    }
+  }
+}
+
+/* ---------- 4. Follow text ---------- */
+
+.follow-text {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+[data-following="true"] > .follow-text { opacity: 1; }
+
+.follow-letter {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  color: var(--primary);
+  white-space: pre;
+  will-change: transform;
+}
+
+@media (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .follow-text { display: none; }
+}
+
+/* ---------- 5. Theme switch (circle reveal) ---------- */
+/* theme-toggle.tsx adds .theme-switching to <html> only while switching, so
+   these rules never affect other page transitions. */
+
+.theme-switching::view-transition-old(root),
+.theme-switching::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}

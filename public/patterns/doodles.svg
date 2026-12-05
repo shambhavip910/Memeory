@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180">
+  <!-- Hidden code doodles. In dark mode, only the flashlight circle reveals them. -->
+  <g fill="#ffffff" font-family="ui-monospace, Menlo, monospace" font-weight="700">
+    <text x="12" y="34" font-size="20">&lt;/&gt;</text>
+    <text x="104" y="28" font-size="16">{ }</text>
+    <text x="62" y="82" font-size="14">404</text>
+    <text x="138" y="96" font-size="22">;</text>
+    <text x="14" y="128" font-size="13">git push</text>
+    <text x="110" y="150" font-size="16">=&gt;</text>
+    <text x="70" y="172" font-size="12">0101</text>
+  </g>
+  <g fill="#ffffff">
+    <circle cx="50" cy="56" r="1.6"/>
+    <circle cx="160" cy="58" r="1.6"/>
+    <circle cx="96" cy="118" r="1.6"/>
+    <circle cx="30" cy="162" r="1.6"/>
+  </g>
+</svg>

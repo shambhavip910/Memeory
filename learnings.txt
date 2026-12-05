@@ -1,0 +1,501 @@
+MEMEORY · LEARNINGS
+===================
+A running notebook: what each milestone added, what every new file does, and
+the Next.js ideas behind it. A new section is added at the bottom after each
+milestone.
+
+
+=======================================================================
+MILESTONE 1 · Project setup, styling, database, base layout
+=======================================================================
+
+HOW TO RUN IT
+-------------
+  npm install          once, installs all packages
+  npm run db:up        starts PostgreSQL in Docker (needs OrbStack/Docker running)
+  npm run dev          starts the site at http://localhost:3000
+
+  Check the database:  http://localhost:3000/api/health
+                       {"ok":true,"database":"connected"}  -> all good
+  Stop the database:   npm run db:down   (your data is kept)
+
+  Other useful commands:
+  npm run lint         finds common mistakes
+  npm run build        full production build; also type-checks everything
+  npm run db:studio    opens Drizzle Studio, a website to browse your tables
+
+
+DECISIONS WE MADE (and why)
+---------------------------
+1. PostgreSQL + Drizzle ORM (you switched from MongoDB).
+   An ORM is a library that lets TypeScript talk to the database. With Drizzle
+   you describe tables in a TypeScript file, and queries read almost like SQL,
+   so you learn real SQL along the way. There's no extra "generate the client"
+   step to forget after each change.
+
+2. Postgres runs in Docker on port 5433, not the usual 5432.
+   You already have another Postgres container on 5432. Memeory gets its own,
+   so the two projects' data never mix.
+
+3. Next.js 16.5 with "Cache Components" turned on (the new default).
+   Explained under BIG IDEAS below. It changes a few rules compared to older
+   tutorials you might read online.
+
+4. Dark mode without the "next-themes" package.
+   We followed the official Next.js guide instead: a tiny script sets the
+   theme before the page paints (no white flash), plus a small React hook.
+   It's about 40 lines, you can read all of it, and it avoids a console
+   warning that next-themes causes on this React version.
+
+5. Images: starter memes in /public/memes, admin uploads in Cloudflare R2.
+   Yes, keep R2. Files in /public are bundled with the code at deploy time.
+   But on hosts like Vercel the server's disk is temporary, so an image an
+   admin uploads at runtime can't be saved into /public. R2 is cheap object
+   storage for that. We'll set it up in Milestone 3.
+
+6. Visual effects: from your list we use
+     Sunset scroll    light mode background: sky sets as you scroll
+     Flashlight mode  dark mode background: a light follows your cursor
+     Liquid glass     frosted glass navbar and cards
+     Follow text      hero text that trails your cursor
+     Book flip        lesson sections flip like comic-book pages (Milestone 4,
+                      when lesson pages exist)
+   Bonus: switching the theme grows the new theme out of the flashlight
+   button in a circle (View Transitions API).
+
+
+BIG IDEAS (the Next.js concepts in this milestone)
+--------------------------------------------------
+1. App Router: folders become URLs.
+     src/app/page.tsx              ->  /
+     src/app/api/health/route.ts   ->  /api/health
+     src/app/learn/[slug]/page.tsx ->  /learn/docker   (Milestone 4)
+   Special file names: page.tsx (a page), layout.tsx (wraps pages),
+   route.ts (an API endpoint), loading.tsx / error.tsx / not-found.tsx (later).
+
+2. Server Components vs Client Components.
+   Every component is a SERVER component by default: it runs on the server,
+   becomes HTML, and sends zero JavaScript to the browser. It can safely read
+   the database and secrets.
+   Add "use client" at the top of a file when the component needs
+   interactivity: onClick, useState, useEffect, or browser things like
+   window and localStorage. Its JavaScript then gets sent to the browser.
+   Server Components can render Client Components (the header renders the
+   theme button), and can pass Server Components to them as children (the
+   hero heading is passed into <FollowText>).
+   Rule of thumb: keep "use client" components small and at the leaves.
+
+3. Route Handlers (route.ts).
+   Your own backend endpoints, living right next to the pages. They export
+   functions named after HTTP methods: GET, POST, ...
+
+4. Cache Components (new in Next.js 16).
+   Next.js pre-builds as much as it can at build time (the "static shell").
+   Anything that needs fresh data on every request must say so:
+     - wrap it in <Suspense> with a fallback (pages), or
+     - call `await connection()` first (we did this in /api/health), or
+     - mark it "use cache" if it's fine to reuse a saved result.
+   In the build output, ○ means "pre-built" and ƒ means "runs per request".
+   Our home page is ○ and /api/health is ƒ, exactly what we want.
+
+5. Environment variables (.env.local).
+   Secrets like DATABASE_URL live in .env.local, which git ignores.
+   .env.example lists the names, without real values, so the project can be
+   set up on a new machine.
+   IMPORTANT: a variable starting with NEXT_PUBLIC_ gets copied into the
+   browser's JavaScript. Never give a secret that prefix.
+
+6. Tailwind CSS v4 + shadcn/ui.
+   Tailwind v4 is configured inside CSS (globals.css), with no
+   tailwind.config.js. shadcn/ui isn't an installed library: its command
+   copies the component source into src/components/ui/, so you own the code
+   and can edit it (we edited sonner.tsx).
+
+7. Drizzle workflow (used from Milestone 2 onwards):
+     1. describe or change tables in src/db/schema.ts
+     2. npm run db:generate   writes a SQL migration file into /drizzle
+     3. npm run db:migrate    applies it to the database
+   Commit the migration files: they're the history of your database shape.
+
+
+FILE BY FILE
+------------
+Project config
+  package.json        Lists packages and scripts (npm run dev, db:up, ...).
+  next.config.ts      Next.js settings. Turns on Cache Components and
+                      Partial Prefetching, and tells Turbopack (the bundler)
+                      to run Tailwind on CSS files.
+  tsconfig.json       TypeScript settings. "@/..." is a shortcut for "src/...".
+  eslint.config.mjs   Lint rules (Next.js recommended set).
+  components.json     shadcn/ui settings: where components go, which style.
+  .gitignore          Files git should never commit (node_modules, .env*, ...).
+                      We added an exception so .env.example IS committed.
+  AGENTS.md           Notes for AI coding assistants, written by Next.js
+                      ("read the docs bundled in node_modules first").
+  CLAUDE.md           Notes for Claude: your working rules + our decisions.
+  docs/spec.md        The full V1 spec, so it's never lost.
+
+Database
+  docker-compose.yml  Describes the Postgres container: version 18, user /
+                      password / db name "memeory", port 5433, and a volume
+                      so data survives restarts.
+  .env.example        Template listing every environment variable.
+  .env.local          Your real local values (git-ignored).
+  drizzle.config.ts   Tells drizzle-kit (the migration tool) where the schema
+                      is and how to reach the database. Uses @next/env so it
+                      reads .env.local exactly like Next.js does.
+  src/db/schema.ts    Where tables will be defined. Empty for now: each
+                      milestone adds its own tables.
+  src/db/index.ts     Creates the connection pool and exports `db`, which the
+                      rest of the app uses for queries. Two safety tricks:
+                      `import "server-only"` (the build fails if browser
+                      code ever imports it), and reusing one pool across
+                      hot reloads in development.
+  src/app/api/health/route.ts
+                      Route Handler for GET /api/health. Runs `select 1`
+                      against the database; answers 200 if connected,
+                      503 with a hint if not.
+
+Layout & pages
+  src/app/layout.tsx  The root layout that wraps every page. Loads the fonts
+                      (Geist for text, Bricolage Grotesque for bold
+                      headings), sets the page title template, runs the
+                      theme script, and places the sky, flashlight, header,
+                      footer, the "Skip to content" link and the toast
+                      container.
+  src/app/page.tsx    Temporary "vibe check" home page: hero, effect cards,
+                      roadmap. Replaced by the real home page in Milestone 5.
+  src/components/site-header.tsx
+                      Sticky liquid-glass navbar with the logo and theme
+                      button. Search / login links get added in later
+                      milestones.
+  src/components/site-footer.tsx
+                      Simple footer.
+  src/components/toast-demo.tsx
+                      A button that pops a test toast. Temporary.
+
+Styling
+  src/app/globals.css Tailwind setup and Memeory's colours, as CSS
+                      variables for light and dark mode. One accent colour:
+                      hot pink. Headings use the heading font automatically.
+  src/app/effects.css All the visual effects in one place, with comments,
+                      plus the `liquid-glass` class you can put on anything.
+  public/patterns/doodles.svg
+                      Code doodles (</>, { }, 404...) that only the
+                      flashlight beam reveals in dark mode.
+
+Theme (light / flashlight mode)
+  src/lib/theme.ts    The theme names, the localStorage key, and the tiny
+                      script that sets the theme before the first paint.
+  src/hooks/use-theme.ts
+                      A React hook: `const { theme, setTheme } = useTheme()`.
+                      Uses useSyncExternalStore, React's tool for reading
+                      a value that lives outside React (here, the "dark"
+                      class on <html>).
+  src/components/theme-toggle.tsx
+                      The flashlight / sun button, with the circle-reveal
+                      animation.
+
+Effects
+  src/components/effects/sunset-sky.tsx
+                      The sky layers. A Server Component: pure CSS, zero JS.
+                      The animation runs on "scroll-driven animations"
+                      (animation-timeline: scroll()): CSS animations whose
+                      progress follows the scrollbar instead of a clock.
+  src/components/effects/flashlight.tsx
+                      Client Component. Moves the light to your cursor by
+                      updating two CSS variables (--fx, --fy), at most once
+                      per frame.
+  src/components/effects/follow-text.tsx
+                      Client Component. Letters chase the cursor, each one a
+                      bit lazier than the one before. Stops animating when
+                      idle. Off on touch screens and for reduced motion.
+
+shadcn/ui components (copied into the project, ours to edit)
+  src/components/ui/button.tsx, card.tsx, badge.tsx
+  src/components/ui/sonner.tsx   The toast container (edited to use our
+                                 theme hook).
+  src/lib/utils.ts               `cn()` merges Tailwind class names.
+
+ACCESSIBILITY BAKED IN
+  - Effects are decoration: aria-hidden, they never block clicks, and the
+    background effects sit behind the text so contrast never drops.
+  - "Reduce motion" setting: no sinking sun, no follow text, no circle reveal.
+  - "Reduce transparency" setting: glass cards become solid.
+  - Keyboard: "Skip to content" link, and every button has a visible focus
+    ring and a label.
+
+
+COMING UP IN MILESTONE 2 · Auth
+-------------------------------
+One thing to decide first: Auth.js (in the spec) is now maintained by the
+Better Auth team, and both projects recommend Better Auth for new apps.
+Better Auth has email + password, email verification, forgot password and
+roles built in. With Auth.js we'd build most of that by hand. Also: in
+Next.js 16, "middleware.ts" is now called "proxy.ts".
+
+
+=======================================================================
+MILESTONE 2 · Sign up, log in, roles, protecting /admin
+=======================================================================
+
+HOW TO TRY IT
+-------------
+  npm run db:up        now starts TWO containers: Postgres + Mailpit
+  npm run dev
+
+  1. Go to /signup and create an account.
+  2. Open the fake inbox at http://localhost:8025 and click "Confirm my email".
+     You land on /verified, already logged in ("Hi, <name>" in the header).
+  3. Log out, then try "Forgot password?" on /login. The reset email shows up
+     in Mailpit too.
+  4. Make yourself an admin:
+        npm run make-admin -- you@example.com
+     Refresh: an "Admin" link appears in the header. Open /admin.
+  5. Log out and visit /admin: you get sent to /login?next=/admin, and after
+     logging in you land back on /admin.
+
+  New command:  npm run make-admin -- <email>   (promote an account to admin)
+
+
+DECISIONS WE MADE (and why)
+---------------------------
+1. Better Auth instead of Auth.js.
+   Email + password, email verification, password reset and rate limiting are
+   built in. With Auth.js most of that would be hand-written. Better Auth
+   stores everything in OUR Postgres through Drizzle (5 tables, below).
+
+2. Sessions live in the database, not only in the cookie.
+   The cookie holds a random token; the "session" table says which user it
+   belongs to. Logging out deletes the row, so a stolen old cookie stops
+   working. Resetting your password logs out all your other devices.
+
+3. Mailpit: a fake email inbox for development.
+   Every email the app sends (verification, password reset) is caught at
+   http://localhost:8025 and never reaches a real person. In production we
+   swap the SMTP_* settings for a real email provider; the code stays the same.
+
+4. Roles are a simple "role" column on the user table: "user" or "admin".
+   New accounts are always "user". The only way to become admin is the
+   make-admin script, run by you on the server. The sign-up form can't set
+   it: we tested sending role: "admin" and it was ignored.
+
+5. Forms use Server Actions, not client-side fetch().
+   Less JavaScript in the browser, and the forms even work before the page's
+   JavaScript has loaded.
+
+
+BIG IDEAS (the Next.js concepts in this milestone)
+--------------------------------------------------
+1. Server Actions ("use server").
+   A function that runs on the server, but you hand it straight to a form:
+       <form action={logOut}>
+   Next.js turns the form submit into a POST to the server and runs the
+   function. No API route, no fetch(). Put "use server" at the top of the
+   file and every export becomes a Server Action (src/app/(auth)/actions.ts).
+   SECURITY: a Server Action is a public endpoint anyone can call, so it must
+   validate its input (we use Zod) and check who's calling (see the DAL below).
+
+2. useActionState: showing errors and a "loading" button.
+       const [state, formAction, pending] = useActionState(signUp, {});
+   state = what the action returned last time ({ error: "Wrong password" }),
+   pending = true while the server works. The Server Action receives
+   (previousState, formData) and returns the next state.
+
+3. redirect() works by THROWING.
+   That's why every redirect() in actions.ts sits after the try/catch, never
+   inside it; otherwise our catch block would "catch" the redirect.
+
+4. Route groups: folders in (parentheses) don't appear in the URL.
+   src/app/(auth)/login/page.tsx is just /login. All auth pages share
+   (auth)/layout.tsx (the centered glass card) without a "/auth" prefix.
+
+5. Catch-all routes: [...all]
+   src/app/api/auth/[...all]/route.ts matches /api/auth/ANYTHING. Better Auth
+   handles all of those URLs (verify-email, reset-password, get-session, ...)
+   with one Route Handler.
+
+6. proxy.ts (called middleware.ts before Next.js 16).
+   Runs BEFORE a page renders, only for URLs in its `matcher`. Ours guards
+   /admin: not logged in -> /login, logged in but not admin -> home page.
+   Proxy is a first gate. It is NOT the only check: the admin page checks
+   again (next idea).
+
+7. Data Access Layer (DAL) and "check twice".
+   src/lib/session.ts is the ONE place that answers "who is logged in?":
+   getCurrentUser(), requireUser(), requireAdmin(). Every page and Server
+   Action that needs a user calls these, right next to the data. If proxy's
+   matcher ever changes by mistake, the data is still protected.
+
+8. Reading the session = request-time data = <Suspense>.
+   Cookies only exist when a real request arrives, so with Cache Components
+   any component that reads the session sits inside <Suspense>. Look at the
+   header: everything is pre-built except <UserMenu>, which streams in a
+   moment later. Same for pages that read ?search=params (login, verified,
+   reset-password).
+   In the build output these pages show ◐ (Partial Prerender): a pre-built
+   static shell plus a few streamed holes. Fast first paint AND fresh data.
+
+9. React cache() for "ask once per request".
+   getCurrentUser is wrapped in cache(): if the header and the page both ask
+   for the user during one request, the database is queried only once.
+
+
+HOW EMAIL VERIFICATION WORKS (step by step)
+-------------------------------------------
+  /signup form  ->  signUp Server Action  ->  auth.api.signUpEmail()
+        Better Auth saves the user (email_verified = false), hashes the
+        password, and calls our sendVerificationEmail() -> Mailpit
+  ->  redirect to /check-email
+  User clicks the link: /api/auth/verify-email?token=...&callbackURL=/verified
+        Better Auth checks the token, sets email_verified = true, logs the
+        user in (sets the session cookie), redirects to /verified
+  Logging in before verifying? Better Auth refuses and sends a fresh link.
+
+Password reset is the same shape: /forgot-password -> email ->
+/api/auth/reset-password/<token> -> /reset-password?token=... -> new password.
+
+
+SMALL SECURITY DETAILS WORTH KNOWING
+------------------------------------
+  - Passwords are hashed (scrypt) before saving. Nobody, not even you in
+    Drizzle Studio, can read them.
+  - "Forgot password" says the same thing whether or not the email has an
+    account, and sign-up behaves the same for existing emails. Otherwise
+    strangers could use our forms to check who has signed up.
+  - ?next=/admin only accepts paths on our own site (src/lib/safe-redirect.ts).
+    Without that, a link like /login?next=https://evil.com could send people
+    to a fake site right after they log in (an "open redirect").
+  - Rate limiting: Better Auth limits repeated attempts (password guessing)
+    in production, counted in the rate_limit table.
+  - BETTER_AUTH_SECRET signs the cookies. Never commit it; use a different
+    one in production.
+
+
+FILE BY FILE
+------------
+Config & database
+  docker-compose.yml      + the "mailpit" service (fake inbox, ports 1025/8025).
+  .env.example/.env.local + BETTER_AUTH_SECRET, BETTER_AUTH_URL, SMTP_*, EMAIL_FROM.
+  src/db/schema.ts        The 5 Better Auth tables: user (with our extra
+                          "role" column), session, account (holds the hashed
+                          password), verification (email/reset tokens),
+                          rate_limit.
+  drizzle/0000_auth.sql   The migration drizzle-kit wrote from schema.ts.
+                          Already applied with npm run db:migrate.
+  scripts/make-admin.mts  Tiny standalone script: sets role = 'admin' for an
+                          email. Uses the pg driver directly because it runs
+                          outside Next.js.
+
+Auth core (server only)
+  src/lib/auth.ts         The Better Auth config: email + password, verification
+                          rules, which emails to send, the role field, rate
+                          limiting, and the nextCookies() plugin (lets Server
+                          Actions set the login cookie).
+  src/lib/email.ts        Sends emails with Nodemailer over SMTP (Mailpit locally).
+  src/lib/session.ts      The Data Access Layer: getCurrentUser / requireUser /
+                          requireAdmin.
+  src/lib/safe-redirect.ts  Makes sure ?next= only points inside our site.
+  src/app/api/auth/[...all]/route.ts
+                          Hands every /api/auth/* request to Better Auth.
+  src/proxy.ts            Guards /admin before the page renders.
+
+Pages (route group "(auth)": not part of the URL)
+  (auth)/layout.tsx       Centered glass card around every auth page.
+  (auth)/actions.ts       The Server Actions: signUp, logIn, logOut,
+                          requestPasswordReset, resetPassword. Zod validates
+                          input; Better Auth errors become friendly sentences.
+  (auth)/forms.tsx        Client Components: the 4 forms, using useActionState.
+  (auth)/auth-heading.tsx Emoji + title block shared by the pages.
+  (auth)/signup/page.tsx          /signup
+  (auth)/login/page.tsx           /login   (reads ?next and ?reset)
+  (auth)/check-email/page.tsx     /check-email   "we sent you a link"
+  (auth)/verified/page.tsx        /verified      where the email link lands
+  (auth)/forgot-password/page.tsx /forgot-password
+  (auth)/reset-password/page.tsx  /reset-password (reads ?token)
+  admin/page.tsx          /admin placeholder: proves the role check works and
+                          shows the user count. Full dashboard in Milestone 7.
+
+Header
+  src/components/user-menu.tsx    "Log in / Sign up" or "Hi, name · Admin · Log out".
+                                  Log out is a <form> with a Server Action.
+  src/components/site-header.tsx  Now wraps UserMenu in <Suspense>.
+  src/components/ui/input.tsx, label.tsx   New shadcn/ui components.
+
+
+WHAT WE TESTED
+--------------
+  Sign up -> email in Mailpit -> unverified login refused (with a fresh link)
+  -> link confirms + logs in -> regular user bounced from /admin ->
+  make-admin -> /admin works -> log out -> /admin sends to login ->
+  login returns to /admin -> wrong password message -> forgot password email
+  -> reset works, logs out other devices, link can't be reused ->
+  sign-up can't set role: "admin". Lint, type check and build all pass.
+
+
+=======================================================================
+SIDE NOTE · Do we use AI on the site? How is it managed?
+=======================================================================
+
+SHORT ANSWER
+  Not yet. Milestones 1 and 2 contain no AI at all. AI arrives in
+  Milestone 4, and there is exactly ONE AI: Claude, made by Anthropic,
+  called through Anthropic's official TypeScript SDK (@anthropic-ai/sdk),
+  model "claude-opus-5-5".
+
+WHAT THE AI WILL DO (and what it won't)
+  Does:
+    M4  Write a lesson when someone searches a topic we don't have yet
+        (title, TL;DR, ELI5 analogy, 3-5 sections, example, key terms,
+        takeaways), AND pick a meme template for each section + write
+        its captions.
+    M7  Rewrite a lesson when you (admin) ask it to, using a user's
+        feedback as extra instructions.
+    M8  Draft "Did you know?" facts for you to approve.
+  Doesn't:
+    - Make images. Memes are real templates from OUR library; the AI only
+      chooses a template ID and writes the caption text. The page draws the
+      captions on top of the image with CSS.
+    - Run on every page view. See "generate once" below.
+    - Ever talk to the browser directly.
+
+HOW WE KEEP IT UNDER CONTROL
+  1. Server only. The AI is called from a Server Action / Route Handler.
+     The API key lives in a server environment variable (no NEXT_PUBLIC_),
+     and the file imports "server-only", so the build fails if browser code
+     ever tries to import it.
+
+  2. Generate once, read forever. A topic is generated ONE time, saved in
+     Postgres, and everyone after that reads the saved lesson. Fast for users,
+     and we only pay for each topic once. Topic names become a slug
+     ("React Hooks" -> react-hooks) so we never generate duplicates.
+
+  3. Only logged-in users can create new topics, max 10 per user per day
+     (that's why auth came first). Reading existing lessons stays free for all.
+
+  4. The answer must have the right shape. We send Claude a JSON schema of a
+     lesson ("structured outputs"), so it must reply in exactly that shape.
+     Then Zod checks it again before anything is saved, and we check that every
+     meme ID it picked really exists in our library.
+
+  5. Safety rails.
+     - The prompt contains writing rules: simple words, accurate, friendly
+       humor, nothing offensive, political or NSFW.
+     - Non-tech topics ("best pizza in Rome") are politely rejected with a meme.
+     - If Claude declines a request (a "refusal"), we notice it and show a
+       friendly message instead of a broken page.
+     - Network/API errors get a "something went wrong" state, never a crash.
+
+  6. Humans have the last word.
+     - Every AI lesson shows an "AI-generated" badge and its date.
+     - Readers can report a lesson or a meme.
+     - You (admin) can edit it by hand or ask the AI to regenerate it, preview
+       the result, and publish. Old versions are kept so you can roll back.
+     - AI-drafted facts only go live after you approve them.
+
+  7. Credentials (Milestone 4 will walk you through this).
+     - On your computer: run `ant auth login` once (Anthropic's CLI), or put
+       ANTHROPIC_API_KEY in .env.local.
+     - In production: ANTHROPIC_API_KEY as a secret environment variable on
+       the hosting platform. You pay Anthropic per use, which is another
+       reason for "generate once" and the daily limit.

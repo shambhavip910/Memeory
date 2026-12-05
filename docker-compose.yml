@@ -1,0 +1,40 @@
+# Local services for Memeory (development only).
+#   Start:  npm run db:up
+#   Stop:   npm run db:down      (your data is kept in the "memeory-pgdata" volume)
+#
+#   db       PostgreSQL database
+#   mailpit  a fake email inbox: catches every email the app sends.
+#            Read them at http://localhost:8025
+#
+# Port 5433 (not the default 5432) so it never clashes with another Postgres
+# you may already run on this machine.
+services:
+  db:
+    image: postgres:18-alpine
+    container_name: memeory-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: memeory
+      POSTGRES_PASSWORD: memeory
+      POSTGRES_DB: memeory
+    ports:
+      - "127.0.0.1:5433:5432" # only reachable from this computer
+    volumes:
+      # Postgres 18 images keep data under /var/lib/postgresql/<version>/...
+      - memeory-pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U memeory -d memeory"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: memeory-mailpit
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1025:1025" # SMTP: the app sends emails here
+      - "127.0.0.1:8025:8025" # web inbox: open it in your browser
+
+volumes:
+  memeory-pgdata:

@@ -1,0 +1,22 @@
+@AGENTS.md
+
+# Memeory
+
+Tech lessons explained with memes. Full V1 spec (features, data models, build order): `docs/spec.md`.
+
+## Working agreement (from the owner)
+
+- The owner is learning Next.js. Build ONE milestone at a time, in the spec's build order, and stop for review after each.
+- After each milestone, append a section to `learnings.txt`: what each new file does and why, plus the Next.js concepts involved. Plain words; the reader is a Next.js beginner.
+- Simple, readable code over clever abstractions. Short comments wherever a Next.js concept appears (Server/Client Components, Server Actions, Route Handlers, proxy, caching).
+
+## Decisions that differ from or extend the spec
+
+- Database: PostgreSQL with Drizzle ORM (the spec's "Mongoose models" are implemented as Postgres tables). Local DB is `docker-compose.yml`, port 5433. Schema in `src/db/schema.ts`; migrations in `drizzle/` via `npm run db:generate` / `db:migrate`. Nested lesson content (sections, key terms, takeaways) is planned as `jsonb`; previous versions as their own table.
+- Next.js 16.5 with Cache Components + Partial Prefetching on: request-time data needs `<Suspense>`, `connection()`, or `"use cache"`. Middleware is `proxy.ts` in Next 16.
+- Dark mode is custom (`src/lib/theme.ts`, `src/hooks/use-theme.ts`), not next-themes.
+- shadcn/ui preset `base-nova` (Base UI primitives); `cn` comes from the `cn` package.
+- Visual effects live in `src/app/effects.css`: Sunset scroll (light mode), Flashlight (dark mode), `liquid-glass` utility, Follow text (hero). Book flip is planned for the lesson page (M4). Effects are decorative only: aria-hidden, behind content, reduced-motion aware.
+- Images: starter memes in `/public/memes`; admin uploads go to Cloudflare R2 (M3).
+- Auth: Better Auth (owner chose it over the spec's Auth.js). Config `src/lib/auth.ts`, DAL `src/lib/session.ts` (getCurrentUser / requireUser / requireAdmin), forms use Server Actions in `src/app/(auth)/actions.ts`. Role = `user.role` column ("user" | "admin", `input: false`); promote with `npm run make-admin -- <email>`. `src/proxy.ts` guards `/admin` and pages re-check with requireAdmin. Local email goes to Mailpit (http://localhost:8025).
+- AI (M4): `@anthropic-ai/sdk`, model `claude-opus-5-5`, server-only.
