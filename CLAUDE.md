@@ -14,6 +14,7 @@ Tech lessons explained with memes. Full V1 spec (features, data models, build or
 
 - Database: PostgreSQL with Drizzle ORM (the spec's "Mongoose models" are implemented as Postgres tables). Local DB is `docker-compose.yml`, port 5433. Schema in `src/db/schema.ts`; migrations in `drizzle/` via `npm run db:generate` / `db:migrate`. Nested lesson content (sections, key terms, takeaways) is planned as `jsonb`; previous versions as their own table.
 - Next.js 16.5 with Cache Components + Partial Prefetching on: request-time data needs `<Suspense>`, `connection()`, or `"use cache"`. Middleware is `proxy.ts` in Next 16.
+- Palette (owner's choice): light = original hot pink on warm white + pastel sunset sky (no sun circle). Dark = takeUforward "Zenkai" style: flat #070709 page, #13161b cards, #1f2023 borders, #fcfcfd text, blue #327cf6 (`--primary`), buttons on `--primary-strong` #2468d8 for contrast. No gradients or purple in dark mode.
 - Dark mode is custom (`src/lib/theme.ts`, `src/hooks/use-theme.ts`), not next-themes.
 - shadcn/ui preset `base-nova` (Base UI primitives); `cn` comes from the `cn` package.
 - Visual effects live in `src/app/effects.css`: Sunset scroll (light mode), Flashlight (dark mode), `liquid-glass` utility, Follow text (hero). Book flip is planned for the lesson page (M4). Effects are decorative only: aria-hidden, behind content, reduced-motion aware.

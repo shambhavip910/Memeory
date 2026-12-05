@@ -58,21 +58,6 @@
   );
 }
 
-.sky-sun {
-  position: absolute;
-  top: 6vh;
-  right: 10vw;
-  width: min(34vmin, 260px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    oklch(0.97 0.08 95) 0%,
-    oklch(0.9 0.13 70) 45%,
-    oklch(0.85 0.14 45 / 0) 70%
-  );
-}
-
 @keyframes sky-golden {
   0% { opacity: 0; }
   45%, 100% { opacity: 1; }
@@ -83,18 +68,12 @@
   100% { opacity: 1; }
 }
 
-@keyframes sun-set {
-  from { transform: translateY(0) scale(1); filter: hue-rotate(0deg); }
-  to { transform: translateY(62vh) scale(1.3); filter: hue-rotate(-30deg) saturate(1.3); }
-}
-
 /* Scroll-driven animations: the animation's progress follows the page's
    scroll position instead of a clock. Browsers without support simply keep
    the calm morning sky. */
 @supports (animation-timeline: scroll()) {
   .sky-golden,
-  .sky-dusk,
-  .sky-sun {
+  .sky-dusk {
     animation-duration: auto;
     animation-timing-function: linear;
     animation-fill-mode: both;
@@ -102,36 +81,20 @@
   }
   .sky-golden { animation-name: sky-golden; }
   .sky-dusk { animation-name: sky-dusk; }
-  .sky-sun { animation-name: sun-set; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .sky-sun { animation: none; }
-}
-
-/* Dark mode swaps the sunset for a starry night. */
+/* Dark mode swaps the sunset for a flat near-black page (Zenkai style). */
 .sky-night { display: none; }
 
 .dark .sky-morning,
 .dark .sky-golden,
-.dark .sky-dusk,
-.dark .sky-sun {
+.dark .sky-dusk {
   display: none;
 }
 
 .dark .sky-night {
   display: block;
-  background:
-    radial-gradient(circle at 8% 14%, oklch(1 0 0 / 0.75) 0 1px, transparent 1.6px),
-    radial-gradient(circle at 23% 62%, oklch(1 0 0 / 0.5) 0 1px, transparent 1.6px),
-    radial-gradient(circle at 37% 28%, oklch(1 0 0 / 0.65) 0 1.2px, transparent 1.8px),
-    radial-gradient(circle at 52% 81%, oklch(1 0 0 / 0.45) 0 1px, transparent 1.6px),
-    radial-gradient(circle at 64% 12%, oklch(1 0 0 / 0.7) 0 1px, transparent 1.6px),
-    radial-gradient(circle at 78% 44%, oklch(1 0 0 / 0.55) 0 1.2px, transparent 1.8px),
-    radial-gradient(circle at 89% 73%, oklch(1 0 0 / 0.5) 0 1px, transparent 1.6px),
-    radial-gradient(circle at 94% 22%, oklch(1 0 0 / 0.6) 0 1px, transparent 1.6px),
-    radial-gradient(ellipse 120% 70% at 50% 0%, oklch(0.27 0.07 295), transparent 70%),
-    oklch(0.15 0.03 280);
+  background: #070709;
 }
 
 /* ---------- 2. Flashlight mode (dark mode only) ---------- */
@@ -157,9 +120,9 @@
 
 .flashlight-glow {
   background: radial-gradient(
-    circle 34rem at var(--fx) var(--fy),
-    oklch(0.78 0.15 355 / 0.2),
-    oklch(0.65 0.15 300 / 0.1) 35%,
+    circle 30rem at var(--fx) var(--fy),
+    rgb(50 124 246 / 0.1),
+    rgb(50 124 246 / 0.03) 40%,
     transparent 70%
   );
 }
@@ -168,7 +131,7 @@
 .flashlight-reveal {
   background-image: url("/patterns/doodles.svg");
   background-size: 180px 180px;
-  opacity: 0.22;
+  opacity: 0.14;
   mask-image: radial-gradient(
     circle 15rem at var(--fx) var(--fy),
     black 30%,
@@ -189,13 +152,13 @@
   -webkit-backdrop-filter: blur(18px) saturate(180%);
   backdrop-filter: blur(18px) saturate(180%);
 
+  /* Dark (Zenkai): flat solid cards with a thin border, barely see-through. */
   @variant dark {
-    background: linear-gradient(135deg, oklch(1 0 0 / 0.11), oklch(1 0 0 / 0.04));
-    border-color: oklch(1 0 0 / 0.14);
-    box-shadow:
-      inset 0 1px 0 oklch(1 0 0 / 0.18),
-      inset 0 -1px 2px oklch(1 0 0 / 0.05),
-      0 10px 30px -8px oklch(0 0 0 / 0.5);
+    background: rgb(19 22 27 / 0.92); /* #13161b */
+    border-color: #1f2023;
+    box-shadow: none;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
   }
 
   /* Some people turn on "Reduce transparency" in their OS settings. */

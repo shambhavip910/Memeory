@@ -40,6 +40,7 @@
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
+  --color-primary-strong: var(--primary-strong);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
@@ -53,8 +54,13 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Memeory colours. One fun accent: hot pink (--primary).
-   Colours use oklch(lightness chroma hue): easy to keep contrast predictable. */
+/* Memeory colours.
+   Light mode: the original Memeory look, hot pink accent on warm white.
+   Dark mode: inspired by takeUforward's "Zenkai" theme: flat near-black,
+   thin borders, white text, blue accent, no gradients.
+   --primary         accent colour for text, links, highlights
+   --primary-strong  button background (in dark mode a slightly deeper blue,
+                     so white button text keeps enough contrast) */
 :root {
   --background: oklch(0.985 0.012 80);
   --foreground: oklch(0.21 0.04 295);
@@ -63,6 +69,7 @@
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.21 0.04 295);
   --primary: oklch(0.56 0.22 358);
+  --primary-strong: var(--primary);
   --primary-foreground: oklch(0.99 0.005 358);
   --secondary: oklch(0.95 0.025 300);
   --secondary-foreground: oklch(0.28 0.06 300);
@@ -90,26 +97,27 @@
   --sidebar-ring: oklch(0.708 0 0);
 }
 
-/* Dark mode = "flashlight mode": a deep night sky with a pink light. */
+/* Dark mode = "flashlight mode", Zenkai style. */
 .dark {
-  --background: oklch(0.17 0.035 285);
-  --foreground: oklch(0.96 0.01 300);
-  --card: oklch(0.22 0.04 285);
-  --card-foreground: oklch(0.96 0.01 300);
-  --popover: oklch(0.22 0.04 285);
-  --popover-foreground: oklch(0.96 0.01 300);
-  --primary: oklch(0.78 0.15 355);
-  --primary-foreground: oklch(0.22 0.06 355);
-  --secondary: oklch(0.28 0.04 290);
-  --secondary-foreground: oklch(0.96 0.01 300);
-  --muted: oklch(0.27 0.035 288);
-  --muted-foreground: oklch(0.76 0.03 295);
-  --accent: oklch(0.3 0.06 340);
-  --accent-foreground: oklch(0.96 0.01 300);
+  --background: #070709;
+  --foreground: #fcfcfd;
+  --card: #13161b;
+  --card-foreground: #fcfcfd;
+  --popover: #131316;
+  --popover-foreground: #fcfcfd;
+  --primary: #327cf6; /* Zenkai blue */
+  --primary-strong: #2468d8;
+  --primary-foreground: #ffffff;
+  --secondary: #1a1a1e;
+  --secondary-foreground: #fcfcfd;
+  --muted: #1a1a1e;
+  --muted-foreground: #c1c4cc;
+  --accent: #111827;
+  --accent-foreground: #fcfcfd;
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 16%);
-  --ring: oklch(0.78 0.15 355);
+  --border: #1f2023;
+  --input: #292a2e;
+  --ring: #327cf6;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);

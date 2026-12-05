@@ -176,8 +176,9 @@ Layout & pages
 
 Styling
   src/app/globals.css Tailwind setup and Memeory's colours, as CSS
-                      variables for light and dark mode. One accent colour:
-                      hot pink. Headings use the heading font automatically.
+                      variables for light and dark mode (see the colour
+                      update note at the end). Headings use the heading
+                      font automatically.
   src/app/effects.css All the visual effects in one place, with comments,
                       plus the `liquid-glass` class you can put on anything.
   public/patterns/doodles.svg
@@ -220,7 +221,7 @@ shadcn/ui components (copied into the project, ours to edit)
 ACCESSIBILITY BAKED IN
   - Effects are decoration: aria-hidden, they never block clicks, and the
     background effects sit behind the text so contrast never drops.
-  - "Reduce motion" setting: no sinking sun, no follow text, no circle reveal.
+  - "Reduce motion" setting: no follow text, no circle reveal.
   - "Reduce transparency" setting: glass cards become solid.
   - Keyboard: "Skip to content" link, and every button has a visible focus
     ring and a label.
@@ -499,3 +500,21 @@ HOW WE KEEP IT UNDER CONTROL
      - In production: ANTHROPIC_API_KEY as a secret environment variable on
        the hosting platform. You pay Anthropic per use, which is another
        reason for "generate once" and the daily limit.
+
+  Update after Milestone 2 review: the glowing sun circle was removed from
+  the sunset sky (it looked odd). The sky still fades morning -> golden ->
+  dusk as you scroll.
+
+  Update: colours.
+    Light mode keeps the original look: hot pink accent on warm white, with
+    the pastel sunset sky (sun circle removed).
+    Dark mode now follows takeUforward's "Zenkai" theme (we read the real
+    values from their stylesheet): flat near-black page #070709, cards
+    #13161b, thin borders #1f2023, white text #fcfcfd, blue accent #327cf6.
+    No gradients, no stars; the flashlight beam is a faint blue glow.
+  Where the colours live: src/app/globals.css (:root = light, .dark = dark).
+  Change a value there and the whole site follows: that's the point of CSS
+  variables ("design tokens").
+  One new token, --primary-strong: the button colour. In dark mode it's a
+  slightly deeper blue (#2468d8) because white text on #327cf6 is too low
+  contrast (3.9:1; accessibility needs 4.5:1). Links still use #327cf6.

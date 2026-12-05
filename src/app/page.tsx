@@ -14,7 +14,7 @@ const effects = [
     emoji: "🌅",
     name: "Sunset scroll",
     where: "Whole site · light mode",
-    how: "Scroll down: the sky turns golden, then dusk, and the sun sets.",
+    how: "Scroll down: the sky turns golden, then dusky pink.",
   },
   {
     emoji: "🔦",
@@ -26,7 +26,7 @@ const effects = [
     emoji: "🫧",
     name: "Liquid glass",
     where: "Navbar & cards",
-    how: "You're looking at it: frosted, glossy cards floating over the sky.",
+    how: "Frosted glass cards over the sky (light), solid Zenkai-style cards (dark).",
   },
   {
     emoji: "🐍",
@@ -102,7 +102,7 @@ export default function HomePage() {
         <ol className="mt-6 space-y-3">
           {milestones.map((milestone, i) => (
             <li key={milestone} className="liquid-glass flex items-center gap-4 rounded-2xl px-5 py-4">
-              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary font-heading font-bold text-primary-foreground">
+              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary-strong font-heading font-bold text-primary-foreground">
                 {i + 1}
               </span>
               <span className="font-medium">{milestone}</span>
