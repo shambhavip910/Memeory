@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <!-- Original Memeory cartoon: a server rack on fire. -->
+  <rect width="800" height="600" fill="#ffd9a8"/>
+  <ellipse cx="400" cy="420" rx="170" ry="22" fill="#f0bf86"/>
+  <g stroke="#2b2d33" stroke-width="6" stroke-linejoin="round">
+    <path d="M345 200 C330 160 370 150 365 115 C395 140 395 165 400 175 C410 145 430 140 428 110 C460 145 470 175 455 200 Z" fill="#ff7b2e"/>
+    <path d="M370 200 C365 180 385 172 385 150 C400 170 405 182 405 190 C415 175 425 170 425 155 C440 175 440 190 432 200 Z" fill="#ffd23f" stroke-width="4"/>
+    <rect x="325" y="200" width="150" height="215" rx="12" fill="#3a3f4b"/>
+    <rect x="342" y="220" width="116" height="48" rx="6" fill="#545b6b"/>
+    <rect x="342" y="282" width="116" height="48" rx="6" fill="#545b6b"/>
+    <rect x="342" y="344" width="116" height="48" rx="6" fill="#545b6b"/>
+  </g>
+  <g>
+    <circle cx="360" cy="244" r="7" fill="#ff4d4d"/>
+    <circle cx="382" cy="244" r="7" fill="#ff4d4d"/>
+    <circle cx="360" cy="306" r="7" fill="#ff4d4d"/>
+    <circle cx="382" cy="306" r="7" fill="#ffd23f"/>
+    <circle cx="360" cy="368" r="7" fill="#4ade80"/>
+    <rect x="400" y="238" width="44" height="10" rx="5" fill="#2b2d33"/>
+    <rect x="400" y="300" width="44" height="10" rx="5" fill="#2b2d33"/>
+    <rect x="400" y="362" width="44" height="10" rx="5" fill="#2b2d33"/>
+  </g>
+  <g fill="#b9b2aa" opacity="0.8">
+    <circle cx="290" cy="185" r="20"/><circle cx="270" cy="160" r="14"/>
+    <circle cx="512" cy="180" r="18"/><circle cx="530" cy="155" r="12"/>
+  </g>
+</svg>

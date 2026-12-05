@@ -12,14 +12,17 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
-    "make-admin": "node --env-file=.env.local scripts/make-admin.mts"
+    "make-admin": "node --env-file=.env.local scripts/make-admin.mts",
+    "db:seed": "node --env-file=.env.local scripts/seed.mts"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1185.0",
     "@base-ui/react": "^1.9.0",
     "better-auth": "^1.7.29",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "drizzle-orm": "^0.45.4",
+    "image-size": "^2.3.0",
     "lucide-react": "^1.87.0",
     "next": "16.5.0",
     "nodemailer": "^10.6.3",

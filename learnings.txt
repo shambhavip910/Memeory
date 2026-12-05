@@ -518,3 +518,197 @@ HOW WE KEEP IT UNDER CONTROL
   One new token, --primary-strong: the button colour. In dark mode it's a
   slightly deeper blue (#2468d8) because white text on #327cf6 is too low
   contrast (3.9:1; accessibility needs 4.5:1). Links still use #327cf6.
+
+
+=======================================================================
+MILESTONE 3 · Meme library + the <Meme /> component
+=======================================================================
+
+HOW TO TRY IT
+-------------
+  npm run db:migrate   creates the new meme_templates table (if you haven't)
+  npm run db:seed      loads 5 starter cartoons (safe to run again)
+  npm run dev
+
+  1. Home page: a new "Fresh from the meme library" section shows the
+     cartoons with captions drawn on top.
+  2. Log in as admin -> Admin -> Meme library (/admin/memes).
+  3. "Add a meme": pick any PNG/JPG/WebP/GIF meme template. The preview on
+     the right shows dashed boxes where captions will go; try the layout
+     buttons (Top + bottom, Left + right panels, Custom).
+  4. Edit a meme, or Deactivate it: it disappears from the home page right
+     away (see "Caching" below for why that's not automatic).
+
+  Without Cloudflare R2 set up, uploads are saved in public/uploads/ on your
+  computer. That's fine for now. See "Setting up Cloudflare R2" below.
+
+
+DECISIONS WE MADE (and why)
+---------------------------
+1. Captions are TEXT on top of the image, not part of the image.
+   The library holds blank templates. The AI (Milestone 4) only picks a
+   template id and writes the words. The <Meme /> component places each
+   caption in its "slot". So one template works for any number of jokes,
+   captions stay sharp at any size, and screen readers can read them.
+
+2. Caption slots are stored as percentages of the image.
+   { id: "top", x: 4, y: 3, w: 92, h: 24 } means "start 4% from the left
+   and 3% from the top, be 92% wide and 24% tall". Percentages keep captions
+   in the right place on a phone and on a big screen.
+
+3. Readable ids: "robot-shrug", not "a8f3...".
+   The AI will choose templates by id, so the id should mean something. It's
+   made from the name once and never changes (old lessons keep working even
+   if you rename the meme).
+
+4. Deactivate instead of delete.
+   Lessons will point to templates. Deleting one would break old lessons,
+   so inactive templates stay in the database; the AI just stops using them.
+
+5. Starter cartoons are original drawings (SVG files in public/memes/).
+   Famous meme templates are other people's images. The starters are ours,
+   so there's no copyright worry. You can upload real meme templates as an
+   admin and fill in "Source / credit".
+
+6. Uploads: Cloudflare R2, with a local fallback for development.
+   R2 understands the same commands as Amazon S3, so we use Amazon's
+   official S3 library pointed at Cloudflare. Until you add the R2 keys,
+   uploads go to public/uploads/ (git-ignored). Production refuses that
+   fallback, because hosts like Vercel delete files written to their disk.
+
+7. Upload safety.
+   Only PNG, JPG, WebP and GIF, at most 4 MB, at least 200 x 150 px. We check
+   the file's actual bytes (image-size library), not its name, so a renamed
+   file can't sneak in. SVG uploads are refused: an SVG can contain
+   JavaScript. (Our own starter SVGs are fine: we wrote them.)
+
+
+BIG IDEAS (the Next.js concepts in this milestone)
+--------------------------------------------------
+1. Caching with "use cache" + cacheTag + updateTag.
+   getActiveMemeTemplates() in src/lib/memes.ts starts with "use cache":
+   Next.js saves its result and reuses it instead of asking the database on
+   every visit. That's why the home page can still be pre-built.
+     cacheTag("memes")   puts a label on that saved result
+     cacheLife("days")   keep it for up to a day
+     updateTag("memes")  (in the admin Server Actions) throws away
+                         everything labelled "memes", so the next visitor
+                         sees fresh data immediately
+   Without updateTag, a deactivated meme would keep showing for a day.
+   In the build output the home page now shows "Revalidate 1d".
+
+2. Dynamic routes: [id] in a folder name.
+   src/app/admin/memes/[id]/edit/page.tsx matches /admin/memes/robot-shrug/edit.
+   The page receives params (a Promise in Next 16): const { id } = await params.
+
+3. notFound().
+   Calling it shows the 404 page. The edit page uses it when the id doesn't
+   exist.
+
+4. Nested layouts.
+   src/app/admin/layout.tsx wraps every /admin page with the admin menu,
+   inside the root layout. Layouts stay on screen while you move between
+   the pages they wrap.
+
+5. next/image.
+   <Image> resizes and converts pictures to the right size for each screen,
+   and reserves their space (we store width/height) so the page doesn't jump
+   while images load. Remote images need permission in next.config.ts
+   (images.remotePatterns); we allow exactly our R2 bucket address.
+
+6. Server Action limits.
+   Server Actions accept 1 MB by default. next.config.ts raises it to 5 MB
+   (experimental.serverActions.bodySizeLimit) so 4 MB images fit.
+
+7. Calling a Server Action yourself (meme-form.tsx).
+   Usually <form action={...}>. But React resets a form after a form action,
+   which would wipe the long meme form on every validation error. So the
+   form uses onSubmit and calls the action inside startTransition(): same
+   Server Action, the typed values stay put.
+
+8. One component, server AND client.
+   <Meme /> has no "use client" and no hooks, so Server Components can use it
+   (home page, lesson pages later) AND the Client Component form can use it
+   for the live preview.
+
+9. Container query units (a CSS trick, not Next.js).
+   Captions use "cqw": 1cqw = 1% of the meme's own width. The figure has
+   container-type: inline-size. So caption text scales with the meme, not
+   with the browser window. Long captions get smaller automatically.
+
+
+SETTING UP CLOUDFLARE R2 (when you're ready; needed before going live)
+--------------------------------------------------------------------
+  1. Create a free account at https://dash.cloudflare.com (R2 asks for a
+     card, but the free tier covers 10 GB of storage).
+  2. R2 Object Storage -> Create bucket -> name it e.g. "memeory-memes".
+  3. Bucket -> Settings -> Public access -> enable the "r2.dev" URL (or connect
+     your own domain later). Copy that address, e.g. https://pub-xxxx.r2.dev
+  4. R2 -> Manage API tokens -> Create API token -> permission "Object Read &
+     Write", only for this bucket. Copy the Access Key ID and Secret Access
+     Key (the secret is shown ONCE).
+  5. Your Account ID is on the R2 overview page.
+  6. Put them in .env.local (and later in your host's settings):
+       R2_ACCOUNT_ID=...
+       R2_ACCESS_KEY_ID=...
+       R2_SECRET_ACCESS_KEY=...
+       R2_BUCKET=memeory-memes
+       R2_PUBLIC_URL=https://pub-xxxx.r2.dev
+  7. Restart npm run dev. The meme library page then says
+     "uploads go to: Cloudflare R2".
+
+
+FILE BY FILE
+------------
+Database & data
+  src/db/schema.ts        + meme_templates table and the CaptionSlot type.
+                          caption_slots is "jsonb": JSON stored in a column.
+                          tags is a Postgres text array.
+  drizzle/0001_meme_templates.sql   The migration that creates it.
+  src/lib/memes.ts        Reading the library: getActiveMemeTemplates (cached),
+                          getAllMemeTemplates and getMemeTemplate (admin).
+  src/lib/caption-slots.ts  The layout presets + Zod rules for custom layouts.
+                          No "server-only": the form preview needs it too.
+  src/lib/storage.ts      saveFile(): to Cloudflare R2, or public/uploads/ in dev.
+  scripts/seed.mts        npm run db:seed: adds the 5 starter cartoons.
+  public/memes/*.svg      The starter cartoons (original drawings): Robot
+                          Shrug, Server On Fire, Bug Hunt, Two Doors,
+                          Lightbulb Moment.
+
+The <Meme /> component
+  src/components/meme.tsx The image + captions positioned by slot.
+  src/app/layout.tsx      + the Anton font (a free Impact look-alike).
+  src/app/globals.css     + .meme-caption: white uppercase letters with a black
+                          outline, the classic meme style.
+
+Admin
+  src/app/admin/layout.tsx          Admin menu: Dashboard · Meme library.
+  src/app/admin/page.tsx            Dashboard now counts meme templates.
+  src/app/admin/memes/page.tsx      The library grid: preview, tags, Edit,
+                                    Activate/Deactivate.
+  src/app/admin/memes/new/page.tsx  "Add a meme".
+  src/app/admin/memes/[id]/edit/page.tsx   "Edit meme".
+  src/app/admin/memes/meme-form.tsx The form + live preview (Client Component).
+  src/app/admin/memes/actions.ts    Server Actions: saveMemeTemplate (checks the
+                                    image, stores it, saves the row) and
+                                    setMemeActive. Both start with requireAdmin().
+  src/components/ui/textarea.tsx    New shadcn/ui component.
+
+Other
+  next.config.ts          + images.remotePatterns (our R2 bucket) and the 5 MB
+                          Server Action limit.
+  src/app/page.tsx        + the "Fresh from the meme library" demo section.
+  .env.example            + the R2_* variables.
+
+
+WHAT WE TESTED
+--------------
+  Upload a real PNG -> saved with the right width/height, tags cleaned up,
+  file stored in public/uploads -> same name again gets id "-2" ->
+  rejected: no image, a too-small image, an SVG renamed to .png, a caption
+  slot sticking out of the image -> edit without a new image keeps the old
+  one -> activate/deactivate updates the cached home page instantly ->
+  not logged in: the action never runs (proxy sends you to /login) ->
+  uploaded images load directly and through next/image -> unknown id
+  shows the 404 page. Lint, type check and build pass.
+  NOT tested yet: real Cloudflare R2 uploads (needs your account keys).

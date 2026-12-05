@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <!-- Original Memeory cartoon: a magnifying glass finding a bug. -->
+  <rect width="800" height="600" fill="#c8f0c8"/>
+  <ellipse cx="400" cy="415" rx="200" ry="24" fill="#a6dca6"/>
+  <g stroke="#2b2d33" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="318" y1="330" x2="282" y2="352"/>
+    <line x1="318" y1="352" x2="280" y2="382"/>
+    <line x1="340" y1="365" x2="318" y2="400"/>
+    <line x1="402" y1="330" x2="438" y2="352"/>
+    <line x1="402" y1="352" x2="440" y2="382"/>
+    <line x1="380" y1="365" x2="402" y2="400"/>
+    <path d="M340 262 q-14 -40 -38 -46" fill="none"/>
+    <path d="M380 262 q14 -40 38 -46" fill="none"/>
+    <ellipse cx="360" cy="335" rx="56" ry="46" fill="#e63946"/>
+    <circle cx="360" cy="278" r="26" fill="#2b2d33"/>
+    <line x1="360" y1="292" x2="360" y2="380"/>
+  </g>
+  <circle cx="336" cy="322" r="9" fill="#2b2d33"/>
+  <circle cx="384" cy="350" r="9" fill="#2b2d33"/>
+  <circle cx="352" cy="274" r="5" fill="#fff"/>
+  <circle cx="370" cy="274" r="5" fill="#fff"/>
+  <g stroke="#2b2d33" stroke-linecap="round">
+    <line x1="510" y1="335" x2="590" y2="415" stroke-width="30"/>
+    <line x1="510" y1="335" x2="590" y2="415" stroke="#8a5a34" stroke-width="18"/>
+    <circle cx="450" cy="275" r="84" fill="#ffffff" fill-opacity="0.35" stroke-width="16"/>
+  </g>
+  <path d="M405 230 q20 -22 50 -20" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" opacity="0.8"/>
+</svg>

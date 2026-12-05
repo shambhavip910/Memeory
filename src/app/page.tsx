@@ -1,6 +1,8 @@
 import { FollowText } from "@/components/effects/follow-text";
+import { Meme } from "@/components/meme";
 import { ToastDemo } from "@/components/toast-demo";
 import { Badge } from "@/components/ui/badge";
+import { getActiveMemeTemplates } from "@/lib/memes";
 
 // PAGE: app/page.tsx is the "/" route. It's a SERVER COMPONENT, so this whole
 // page is built to HTML ahead of time; only the small Client Components inside
@@ -61,7 +63,7 @@ export default function HomePage() {
         text="learn it. meme it. remember it."
         className="liquid-glass rounded-3xl px-6 py-14 sm:px-12 sm:py-20"
       >
-        <Badge variant="secondary">Milestone 2 · accounts are live</Badge>
+        <Badge variant="secondary">Milestone 3 · meme library</Badge>
         <h1 className="mt-4 max-w-2xl text-4xl font-extrabold sm:text-6xl">
           Tech topics, explained with <span className="text-primary">memes</span>.
         </h1>
@@ -73,6 +75,8 @@ export default function HomePage() {
           <ToastDemo />
         </div>
       </FollowText>
+
+      <MemeShowcase />
 
       <section aria-labelledby="effects-heading">
         <h2 id="effects-heading" className="text-3xl font-bold">
@@ -106,11 +110,53 @@ export default function HomePage() {
                 {i + 1}
               </span>
               <span className="font-medium">{milestone}</span>
-              {i === 1 && <Badge className="ml-auto">you are here</Badge>}
+              {i === 2 && <Badge className="ml-auto">you are here</Badge>}
             </li>
           ))}
         </ol>
       </section>
     </div>
+  );
+}
+
+// Demo captions for the starter cartoons. In Milestone 4 the AI writes
+// captions like these for every lesson section.
+const demoCaptions: Record<string, Record<string, string>> = {
+  "robot-shrug": { top: "My code works", bottom: "I have no idea why" },
+  "server-fire": { top: "Deployed on a Friday", bottom: "Everything is fine" },
+  "bug-hunt": { top: "console.log(\"here\")", bottom: "console.log(\"here 2\")" },
+  "two-doors": { left: "var", right: "const" },
+  "lightbulb-moment": { top: "When recursion", bottom: "Finally clicks" },
+};
+
+// Reads the meme library through getActiveMemeTemplates(), which is cached
+// ("use cache" in src/lib/memes.ts). That's why this page can still be
+// pre-built: the database isn't asked on every visit.
+async function MemeShowcase() {
+  const templates = (await getActiveMemeTemplates()).slice(0, 6);
+  if (templates.length === 0) return null;
+
+  return (
+    <section aria-labelledby="memes-heading">
+      <h2 id="memes-heading" className="text-3xl font-bold">
+        Fresh from the meme library
+      </h2>
+      <p className="mt-2 text-muted-foreground">
+        Blank templates + captions drawn on top with CSS. Admins manage these at /admin/memes.
+      </p>
+      <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {templates.map((template) => (
+          <li key={template.id} className="liquid-glass rounded-3xl p-3">
+            <Meme
+              template={template}
+              captions={
+                demoCaptions[template.id] ??
+                Object.fromEntries(template.captionSlots.map((slot) => [slot.id, slot.label]))
+              }
+            />
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

@@ -1,4 +1,4 @@
-import { bigint, boolean, index, integer, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { bigint, boolean, index, integer, jsonb, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 
 // THE DATABASE SHAPE, written in TypeScript.
 // After changing this file:
@@ -102,8 +102,51 @@ export const rateLimit = pgTable("rate_limit", {
 });
 
 // ---------------------------------------------------------------------------
+// Milestone 3 · Meme library
+// ---------------------------------------------------------------------------
+
+// Where one caption goes on the image. Numbers are PERCENTAGES of the
+// image's width/height, so captions stay in place at any screen size.
+//   { id: "top", label: "Top text", x: 5, y: 3, w: 90, h: 22 }
+export type CaptionSlot = {
+  id: string; // short name the AI uses: "top", "bottom", "left", ...
+  label: string; // shown to admins ("Top text")
+  x: number; // left edge, % of image width
+  y: number; // top edge, % of image height
+  w: number; // width, % of image width
+  h: number; // height, % of image height
+};
+
+// One meme template or cartoon in the library. The AI (Milestone 4) picks a
+// template by its `id` and writes text for each caption slot.
+export const memeTemplates = pgTable("meme_templates", {
+  // A readable id made from the name ("robot-shrug"), so the AI and you can
+  // recognise it. It never changes, even if the name does.
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  kind: text("kind", { enum: ["meme", "cartoon"] }).notNull(),
+  imageUrl: text("image_url").notNull(),
+  // Stored so the page can reserve the right space before the image loads.
+  width: integer("width").notNull(),
+  height: integer("height").notNull(),
+  // Describes the picture itself, for screen readers ("A robot shrugging").
+  altText: text("alt_text").notNull(),
+  tags: text("tags").array().notNull().default([]),
+  // When this meme fits. The AI reads this to choose well.
+  usageHint: text("usage_hint").notNull(),
+  // jsonb = a JSON value stored in a Postgres column. $type tells TypeScript its shape.
+  captionSlots: jsonb("caption_slots").$type<CaptionSlot[]>().notNull(),
+  sourceCredit: text("source_credit"),
+  // Inactive templates stay in the database (old lessons still use them)
+  // but the AI won't pick them for new lessons.
+  active: boolean("active").default(true).notNull(),
+  ...timestamps,
+});
+
+export type MemeTemplate = typeof memeTemplates.$inferSelect;
+
+// ---------------------------------------------------------------------------
 // Coming in later milestones:
-//   M3  meme_templates
 //   M4  lessons, lesson_versions
 //   M6  notes, saved_memes
 //   M7  feedback

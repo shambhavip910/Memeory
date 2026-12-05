@@ -2,7 +2,7 @@ import { count } from "drizzle-orm";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { db } from "@/db";
-import { user } from "@/db/schema";
+import { memeTemplates, user } from "@/db/schema";
 import { requireAdmin } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Admin" };
@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Admin" };
 export default function AdminPage() {
   return (
     <div className="space-y-8">
-      <h1 className="text-4xl font-extrabold">Admin</h1>
+      <h1 className="text-4xl font-extrabold">Dashboard</h1>
       {/* Reading the session is request-time work, so it lives in <Suspense>. */}
       <Suspense fallback={<p className="text-muted-foreground">Loading…</p>}>
         <AdminDashboard />
@@ -26,17 +26,20 @@ export default function AdminPage() {
 
 async function AdminDashboard() {
   const admin = await requireAdmin();
-  const [{ total }] = await db.select({ total: count() }).from(user);
+  const [[users], [memes]] = await Promise.all([
+    db.select({ total: count() }).from(user),
+    db.select({ total: count() }).from(memeTemplates),
+  ]);
 
   return (
     <>
       <p className="text-lg text-muted-foreground">
-        Hi {admin.name}, you&apos;re an admin. 👑 The full dashboard arrives in Milestone 7.
+        Hi {admin.name}, you&apos;re an admin. 👑 The full dashboard (feedback queue, facts) arrives in Milestone 7.
       </p>
       <ul className="grid gap-4 sm:grid-cols-3">
-        <Stat label="Users" value={total} />
+        <Stat label="Users" value={users.total} />
+        <Stat label="Meme templates" value={memes.total} />
         <Stat label="Lessons" value="M4" />
-        <Stat label="Pending feedback" value="M7" />
       </ul>
     </>
   );

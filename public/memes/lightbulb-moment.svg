@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <!-- Original Memeory cartoon: a happy light bulb having an "aha!" moment. -->
+  <rect width="800" height="600" fill="#e4d7ff"/>
+  <g stroke="#f4a100" stroke-width="10" stroke-linecap="round">
+    <line x1="400" y1="160" x2="400" y2="140"/>
+    <line x1="292" y1="200" x2="276" y2="186"/>
+    <line x1="508" y1="200" x2="524" y2="186"/>
+    <line x1="262" y1="285" x2="238" y2="285"/>
+    <line x1="538" y1="285" x2="562" y2="285"/>
+  </g>
+  <g stroke="#2b2d33" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M400 175 C 460 175 500 220 500 275 C 500 315 475 335 462 360 L 338 360 C 325 335 300 315 300 275 C 300 220 340 175 400 175 Z" fill="#ffe066"/>
+    <rect x="345" y="360" width="110" height="22" rx="6" fill="#b9bfcb"/>
+    <rect x="352" y="382" width="96" height="20" rx="6" fill="#9aa1b0"/>
+    <path d="M378 402 h44 l-8 16 h-28 z" fill="#6b7280"/>
+    <path d="M370 268 q8 -10 16 0" fill="none"/>
+    <path d="M414 268 q8 -10 16 0" fill="none"/>
+    <path d="M372 300 q28 26 56 0" fill="#ff8fa3"/>
+  </g>
+  <circle cx="355" cy="290" r="10" fill="#ffb3c1"/>
+  <circle cx="445" cy="290" r="10" fill="#ffb3c1"/>
+</svg>

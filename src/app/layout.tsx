@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
+import { Anton, Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
 import { Flashlight } from "@/components/effects/flashlight";
 import { SunsetSky } from "@/components/effects/sunset-sky";
 import { SiteFooter } from "@/components/site-footer";
@@ -13,6 +13,8 @@ import "./globals.css";
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 const bricolage = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin"] });
+// Anton: a free look-alike of Impact, the classic meme caption font.
+const anton = Anton({ variable: "--font-anton", weight: "400", subsets: ["latin"] });
 
 // METADATA: Next.js turns this into <title> and <meta> tags. Child pages can
 // set their own title; the template turns "Docker" into "Docker · Memeory".
@@ -29,7 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${bricolage.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${bricolage.variable} ${anton.variable} h-full antialiased`}
       // The theme script below adds class="dark" before React loads, so the
       // HTML no longer matches what the server sent. This tells React that's expected.
       suppressHydrationWarning

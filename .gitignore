@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# meme images uploaded in local dev (production uses Cloudflare R2)
+/public/uploads/
