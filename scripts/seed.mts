@@ -2,6 +2,7 @@
 //   - the starter cartoons (public/memes/*.svg) into the meme library
 //   - the starter lessons (scripts/starter-lessons.json), free to read
 //     without any AI credentials
+//   - the starter "Did you know?" facts (scripts/starter-facts.json)
 //   npm run db:seed
 //
 // Safe to run again: anything that already exists is skipped, so your
@@ -118,6 +119,24 @@ try {
   console.log(
     `Starter lessons: ${addedLessons} added, ${updatedLessons} updated, ${starterLessons.length - addedLessons - updatedLessons} unchanged.`,
   );
+
+  // Starter "Did you know?" facts (Milestone 8's daily toast). Only added
+  // when there are no facts at all yet, so admin edits are never undone.
+  const { rows: factRows } = await client.query<{ total: string }>("select count(*) as total from facts");
+  if (Number(factRows[0].total) === 0) {
+    const starterFacts: { text: string; templateId: string; captions: Record<string, string>; relatedSlug: string }[] = JSON.parse(
+      await readFile(new URL("./starter-facts.json", import.meta.url), "utf8"),
+    );
+    for (const fact of starterFacts) {
+      await client.query(
+        `insert into facts (text, template_id, captions, related_slug, status) values ($1, $2, $3::jsonb, $4, 'approved')`,
+        [fact.text, fact.templateId, JSON.stringify(fact.captions), fact.relatedSlug],
+      );
+    }
+    console.log(`Added ${starterFacts.length} starter facts.`);
+  } else {
+    console.log("Facts already exist; starter facts skipped.");
+  }
 } finally {
   await client.end();
 }

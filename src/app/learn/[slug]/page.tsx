@@ -6,13 +6,17 @@ import { Suspense } from "react";
 import { Meme } from "@/components/meme";
 import { Badge } from "@/components/ui/badge";
 import type { Lesson, MemeTemplate } from "@/db/schema";
-import { readingMinutes, SLUG_PATTERN, slugToTopic } from "@/lib/lessons/content";
+import { readingMinutes, SLUG_PATTERN, slugToTopic, toSlug } from "@/lib/lessons/content";
 import { getLesson, getLessonTitles, incrementViews } from "@/lib/lessons/queries";
 import { aiWriterEnabled } from "@/lib/lessons/writers";
 import { getMemeTemplatesForLessons } from "@/lib/memes";
 import { getCurrentUser } from "@/lib/session";
+import { saveLessonToWorkspace } from "@/app/workspace/actions";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { getSavedSectionIndexes } from "@/lib/workspace";
 import { GenerateForm } from "./generate-form";
 import { LessonBook } from "./lesson-book";
+import { SaveMemeButton } from "./save-meme-button";
 
 // DYNAMIC ROUTE: the folder name [slug] means this one page file serves
 // /learn/docker, /learn/jwt, /learn/anything. Next.js passes the part of the
@@ -27,7 +31,14 @@ export async function generateMetadata({ params }: PageProps<"/learn/[slug]">): 
   const { slug } = await params;
   const lesson = SLUG_PATTERN.test(slug) ? await getLesson(slug) : null;
   if (!lesson) return { title: titleCase(slugToTopic(slug)) };
-  return { title: lesson.title, description: lesson.tldr };
+  // openGraph here REPLACES the layout's openGraph (it isn't merged), so
+  // it repeats the site name. The relative URL works thanks to metadataBase.
+  return {
+    title: lesson.title,
+    description: lesson.tldr,
+    alternates: { canonical: `/learn/${slug}` },
+    openGraph: { type: "article", siteName: "Memeory", title: lesson.title, description: lesson.tldr, url: `/learn/${slug}` },
+  };
 }
 
 export default function LessonPage({ params }: PageProps<"/learn/[slug]">) {
@@ -62,7 +73,9 @@ function LessonView({ lesson, templates }: { lesson: Lesson; templates: Record<s
     <article className="space-y-10">
       <header className="space-y-4">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="secondary">{lesson.category}</Badge>
+          <Badge variant="secondary" render={<Link href={`/browse/${toSlug(lesson.category)}`} />}>
+            {lesson.category}
+          </Badge>
           {isDemo ? <Badge variant="destructive">Demo lesson (placeholder)</Badge> : <Badge>🤖 AI-generated</Badge>}
           <span className="text-sm text-muted-foreground">
             Updated {formatDate(lesson.updatedAt)} · {readingMinutes(lesson)} min read
@@ -72,6 +85,22 @@ function LessonView({ lesson, templates }: { lesson: Lesson; templates: Record<s
         <p className="max-w-3xl text-xl text-muted-foreground">
           <strong className="text-foreground">TL;DR:</strong> {lesson.tldr}
         </p>
+        <div className="flex flex-wrap gap-2">
+          {/* A form + Server Action: no JavaScript needed. Logged out? The
+              action sends you to the login page first. */}
+          <form action={saveLessonToWorkspace}>
+            <input type="hidden" name="slug" value={lesson.slug} />
+            <Button type="submit" className="h-10 rounded-xl px-4">
+              📝 Save to workspace
+            </Button>
+          </form>
+          <Link
+            href={`/report?lesson=${lesson.slug}`}
+            className={buttonVariants({ variant: "outline", className: "h-10 rounded-xl px-4" })}
+          >
+            🚩 Report / suggest
+          </Link>
+        </div>
       </header>
 
       {isDemo && aiWriterEnabled && (
@@ -105,7 +134,22 @@ function LessonView({ lesson, templates }: { lesson: Lesson; templates: Record<s
                 <p className="text-lg leading-relaxed">{section.body}</p>
               </div>
               {template && (
-                <Meme template={template} captions={section.meme.captions} alt={section.meme.alt} priority={index === 0} />
+                <div className="space-y-2">
+                  <Meme template={template} captions={section.meme.captions} alt={section.meme.alt} priority={index === 0} />
+                  {/* Whether YOU saved this meme depends on who's logged in:
+                      request-time data, so it streams in separately. */}
+                  <div className="flex flex-wrap justify-end gap-2">
+                    <Suspense fallback={<div className="h-7" />}>
+                      <SaveMeme slug={lesson.slug} sectionIndex={index} />
+                    </Suspense>
+                    <Link
+                      href={`/report?lesson=${lesson.slug}&section=${index}`}
+                      className={buttonVariants({ variant: "ghost", size: "sm" })}
+                    >
+                      🚩 Report meme
+                    </Link>
+                  </div>
+                </div>
               )}
             </div>
           );
@@ -153,10 +197,15 @@ function LessonView({ lesson, templates }: { lesson: Lesson; templates: Record<s
 
       <RelatedTopics slugs={lesson.relatedSlugs} />
 
-      <p className="text-sm text-muted-foreground">
-        &ldquo;Save to workspace&rdquo; and &ldquo;Report / suggest&rdquo; buttons arrive in Milestones 6 and 7.
-      </p>
     </article>
+  );
+}
+
+async function SaveMeme({ slug, sectionIndex }: { slug: string; sectionIndex: number }) {
+  const user = await getCurrentUser();
+  const saved = user ? await getSavedSectionIndexes(user.id, slug) : [];
+  return (
+    <SaveMemeButton slug={slug} sectionIndex={sectionIndex} initialSaved={saved.includes(sectionIndex)} loggedIn={Boolean(user)} />
   );
 }
 

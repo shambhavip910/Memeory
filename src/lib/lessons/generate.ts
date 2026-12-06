@@ -2,7 +2,8 @@ import "server-only";
 import { and, count, eq, gte, ne, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { lessons, user } from "@/db/schema";
-import { lessonContentSchema, toSlug } from "@/lib/lessons/content";
+import type { MemeTemplate } from "@/db/schema";
+import { type LessonContent, lessonContentSchema, toSlug } from "@/lib/lessons/content";
 import { fixLessonMeme } from "@/lib/lessons/memes-for-lessons";
 import { aiWriterEnabled, lessonWriter, LessonWriterError } from "@/lib/lessons/writers";
 import { getActiveMemeTemplates } from "@/lib/memes";
@@ -83,18 +84,9 @@ export async function generateLesson(rawTopic: string, userId: string): Promise<
     if (result.kind === "not_tech") return result; // counts toward the limit (the AI was still asked)
 
     // 5. Repair the memes, then check every rule (lengths, counts, ...).
-    const usedIds = new Set<string>();
-    const draft = {
-      ...result.lesson,
-      sections: result.lesson.sections.map((section) => ({
-        ...section,
-        meme: fixLessonMeme(section.meme, templates, usedIds),
-      })),
-      relatedSlugs: result.lesson.relatedSlugs.filter((related) => related !== slug),
-    };
-    const checked = lessonContentSchema.safeParse(draft);
+    const checked = repairAndCheck(result.lesson, templates, slug);
     if (!checked.success) {
-      console.error(`[lesson] "${topic}" failed checks:`, checked.error.issues);
+      console.error(`[lesson] "${topic}" failed checks:`, checked.error);
       throw new LessonWriterError("The lesson came out wrong. Please try again.");
     }
 
@@ -119,4 +111,23 @@ export async function generateLesson(rawTopic: string, userId: string): Promise<
       .where(eq(user.id, userId));
     throw error;
   }
+}
+
+// Shared by generating, regenerating and admin edits: fix meme picks
+// (unknown template -> another one, captions into the right slots), drop
+// self-links, then check every rule in lessonContentSchema.
+export function repairAndCheck(lesson: LessonContent, templates: MemeTemplate[], slug: string) {
+  const usedIds = new Set<string>();
+  const draft = {
+    ...lesson,
+    sections: lesson.sections.map((section) => ({
+      ...section,
+      meme: fixLessonMeme(section.meme, templates, usedIds),
+    })),
+    relatedSlugs: lesson.relatedSlugs.filter((related) => related !== slug),
+  };
+  const checked = lessonContentSchema.safeParse(draft);
+  return checked.success
+    ? ({ success: true, data: checked.data } as const)
+    : ({ success: false, error: checked.error.issues.map((issue) => `${issue.path.join(".")}: ${issue.message}`).join("; ") } as const);
 }

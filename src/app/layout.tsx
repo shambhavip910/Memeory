@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import { Anton, Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
+import { Suspense } from "react";
+import { DidYouKnow } from "@/components/did-you-know";
 import { Flashlight } from "@/components/effects/flashlight";
 import { SunsetSky } from "@/components/effects/sunset-sky";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { Toaster } from "@/components/ui/sonner";
+import { SITE_URL } from "@/lib/site";
 import { themeScript } from "@/lib/theme";
 import "./globals.css";
 
@@ -18,10 +21,17 @@ const anton = Anton({ variable: "--font-anton", weight: "400", subsets: ["latin"
 
 // METADATA: Next.js turns this into <title> and <meta> tags. Child pages can
 // set their own title; the template turns "Docker" into "Docker · Memeory".
+//
+// metadataBase turns relative links (like "/learn/docker") into full URLs
+// for social previews. openGraph is what WhatsApp, Slack, X etc. show when
+// someone shares a link.
+const description =
+  "Bite-sized tech lessons in simple words, where every idea comes with a meme, so it actually sticks.";
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: { default: "Memeory: learn tech with memes", template: "%s · Memeory" },
-  description:
-    "Bite-sized tech lessons in simple words, where every idea comes with a meme, so it actually sticks.",
+  description,
+  openGraph: { type: "website", siteName: "Memeory", title: "Memeory: learn tech with memes", description },
 };
 
 // ROOT LAYOUT: wraps every page of the site. It stays mounted while you move
@@ -60,6 +70,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SiteFooter />
 
         <Toaster position="bottom-right" />
+        {/* The daily "Did you know?" toast. Reads the login cookie, so it
+            streams in separately and never holds up the page. */}
+        <Suspense fallback={null}>
+          <DidYouKnow />
+        </Suspense>
       </body>
     </html>
   );

@@ -12,7 +12,7 @@ import { type LessonWriter, LessonWriterError } from "./types";
 // credentials can't leak. Credentials come from ANTHROPIC_API_KEY, or on
 // your own computer from `ant auth login` (the SDK finds either by itself).
 
-const MODEL = "claude-opus-5-5";
+export const MODEL = "claude-opus-5-5";
 
 // STRUCTURED OUTPUT: we hand Claude this shape and the API guarantees the
 // answer is JSON in exactly this shape. (Length limits aren't allowed here;
@@ -71,13 +71,29 @@ The topic:
 
 let client: Anthropic | null = null;
 
+// One shared client, created the first time it's needed (also used by the
+// "draft facts with AI" button, src/lib/facts-ai.ts).
+export function getClaudeClient() {
+  client ??= new Anthropic(); // finds ANTHROPIC_API_KEY or your `ant auth login` sign-in
+  return client;
+}
+
 export const claudeWriter: LessonWriter = {
   name: MODEL,
-  async write({ topic, templates }) {
+  async write({ topic, templates, rewrite }) {
+    // New lesson: just the topic. Regenerating: the current lesson plus the
+    // admin's instructions (e.g. a user's feedback to fix).
+    const request = rewrite
+      ? [
+          `Rewrite this Memeory lesson about "${topic}". Keep what is good, fix what the instructions ask for, and follow all the rules.`,
+          `Instructions from the site admin:\n${rewrite.instructions}`,
+          `Current lesson (JSON):\n${JSON.stringify(rewrite.current)}`,
+        ].join("\n\n")
+      : `Write a Memeory lesson about this topic: ${topic}`;
+
     let response;
     try {
-      client ??= new Anthropic(); // finds ANTHROPIC_API_KEY or your `ant auth login` sign-in
-      response = await client.beta.messages.parse({
+      response = await getClaudeClient().beta.messages.parse({
         model: MODEL,
         max_tokens: 16000,
         thinking: { type: "adaptive" },
@@ -92,7 +108,7 @@ export const claudeWriter: LessonWriter = {
         // lesson, so Anthropic can reuse them at a much lower price.
         cache_control: { type: "ephemeral" },
         system: `${WRITING_RULES}\n\nMeme library (JSON):\n${JSON.stringify(describeTemplatesForPrompt(templates))}`,
-        messages: [{ role: "user", content: `Write a Memeory lesson about this topic: ${topic}` }],
+        messages: [{ role: "user", content: request }],
       });
     } catch (error) {
       throw toFriendlyError(error);
@@ -146,7 +162,7 @@ export const claudeWriter: LessonWriter = {
 
 // Turn SDK errors into messages a visitor can understand.
 // Most specific first: every API error class extends Anthropic.APIError.
-function toFriendlyError(error: unknown) {
+export function toFriendlyError(error: unknown) {
   console.error("[lesson] Claude request failed:", error);
   if (error instanceof Anthropic.AuthenticationError || error instanceof Anthropic.PermissionDeniedError) {
     return new LessonWriterError("The AI writer isn't set up correctly (check the Claude credentials).");

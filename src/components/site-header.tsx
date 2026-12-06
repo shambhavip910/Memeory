@@ -1,3 +1,4 @@
+import { CompassIcon } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -18,11 +19,18 @@ export function SiteHeader() {
           <span className="text-primary">Meme</span>ory
         </Link>
 
-        <div className="flex items-center gap-1">
-          {/* Search, Browse and Workspace arrive in later milestones. */}
+        <div className="flex items-center gap-0.5 sm:gap-1">
+          <Link
+            href="/browse"
+            className="flex items-center rounded-lg px-2.5 py-2 text-sm font-medium hover:bg-muted hover:text-foreground sm:px-3"
+          >
+            {/* Phones: just the icon (the word stays for screen readers). */}
+            <CompassIcon aria-hidden className="size-4 sm:hidden" />
+            <span className="sr-only sm:not-sr-only">Browse</span>
+          </Link>
           {/* The user menu reads the login cookie, so it streams in. The
               fallback keeps the space so the header doesn't jump. */}
-          <Suspense fallback={<div className="h-9 w-36" />}>
+          <Suspense fallback={<div className="h-9 w-20 sm:w-36" />}>
             <UserMenu />
           </Suspense>
           <ThemeToggle />

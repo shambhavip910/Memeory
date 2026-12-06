@@ -10,14 +10,19 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
       <nav aria-label="Admin" className="flex flex-wrap items-center gap-2 text-sm">
         <span className="mr-2 font-heading text-lg font-bold">Admin</span>
         <AdminLink href="/admin">Dashboard</AdminLink>
+        <AdminLink href="/admin/feedback">Feedback</AdminLink>
+        <AdminLink href="/admin/lessons">Lessons</AdminLink>
         <AdminLink href="/admin/memes">Meme library</AdminLink>
+        <AdminLink href="/admin/facts">Facts</AdminLink>
       </nav>
       {children}
     </div>
   );
 }
 
-function AdminLink({ href, children }: { href: "/admin" | "/admin/memes"; children: React.ReactNode }) {
+type AdminHref = "/admin" | "/admin/feedback" | "/admin/lessons" | "/admin/memes" | "/admin/facts";
+
+function AdminLink({ href, children }: { href: AdminHref; children: React.ReactNode }) {
   return (
     <Link href={href} className="rounded-lg px-3 py-1.5 font-medium text-muted-foreground hover:bg-muted hover:text-foreground">
       {children}

@@ -1,4 +1,5 @@
-import { bigint, boolean, date, index, integer, jsonb, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { bigint, boolean, date, index, integer, jsonb, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+import { FEEDBACK_CATEGORIES } from "../lib/feedback-labels.ts";
 
 // THE DATABASE SHAPE, written in TypeScript.
 // After changing this file:
@@ -37,6 +38,8 @@ export const user = pgTable("user", {
   // generationsDate says which day the count belongs to; a new day resets it.
   generationsToday: integer("generations_today").default(0).notNull(),
   generationsDate: date("generations_date"),
+  // Milestone 8: when this user last saw a "Did you know?" fact (max 1 a day).
+  lastFactShownAt: timestamp("last_fact_shown_at"),
   ...timestamps,
 });
 
@@ -197,9 +200,113 @@ export const lessons = pgTable(
 export type Lesson = typeof lessons.$inferSelect;
 
 // ---------------------------------------------------------------------------
-// Coming in later milestones:
-//   M7  lesson_versions (previous versions, for rollback)
-//   M6  notes, saved_memes
-//   M7  feedback
-//   M8  facts
+// Milestone 6 · Workspace (strictly private: every query filters by userId)
 // ---------------------------------------------------------------------------
+
+export const notes = pgTable(
+  "notes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(), // a random id, e.g. "3f1c…"
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }), // account deleted -> notes deleted
+    title: text("title").notNull(),
+    content: text("content").notNull().default(""), // markdown
+    tags: text("tags").array().notNull().default([]),
+    // Optional link to a lesson ("Save to workspace" sets it).
+    lessonSlug: text("lesson_slug").references(() => lessons.slug, { onDelete: "set null" }),
+    ...timestamps,
+  },
+  (table) => [index("notes_user_id_idx").on(table.userId)],
+);
+
+export type Note = typeof notes.$inferSelect;
+
+// "Save this meme": which lesson, which section's meme.
+export const savedMemes = pgTable(
+  "saved_memes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    lessonSlug: text("lesson_slug")
+      .notNull()
+      .references(() => lessons.slug, { onDelete: "cascade" }),
+    sectionIndex: integer("section_index").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  // The same meme can only be saved once per user.
+  (table) => [unique("saved_memes_unique").on(table.userId, table.lessonSlug, table.sectionIndex)],
+);
+
+// ---------------------------------------------------------------------------
+// Milestone 7 · Feedback, lesson history, facts
+// ---------------------------------------------------------------------------
+
+// (The categories live in src/lib/feedback-labels.ts, so the browser can use them too.)
+
+// "Report / suggest" on a lesson, or on one meme of it (sectionIndex set).
+export const feedback = pgTable(
+  "feedback",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    // Keep the report even if the reporter deletes their account.
+    userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
+    targetType: text("target_type", { enum: ["lesson", "meme"] }).notNull(),
+    lessonSlug: text("lesson_slug")
+      .notNull()
+      .references(() => lessons.slug, { onDelete: "cascade" }),
+    sectionIndex: integer("section_index"), // which meme, for targetType "meme"
+    category: text("category", { enum: FEEDBACK_CATEGORIES }).notNull(),
+    message: text("message").notNull(),
+    status: text("status", { enum: ["pending", "approved", "rejected"] }).default("pending").notNull(),
+    adminNote: text("admin_note"),
+    ...timestamps,
+  },
+  (table) => [index("feedback_status_idx").on(table.status), index("feedback_lesson_idx").on(table.lessonSlug)],
+);
+
+export type Feedback = typeof feedback.$inferSelect;
+
+// The lesson's content, as stored in a previous version.
+export type LessonVersionContent = Pick<
+  Lesson,
+  "title" | "category" | "tldr" | "eli5" | "sections" | "example" | "keyTerms" | "takeaways" | "relatedSlugs"
+>;
+
+// PREVIOUS versions of a lesson. The current version always lives in
+// `lessons`; every time an admin publishes a change, the old content is
+// copied here first, so it can be restored ("rollback").
+export const lessonVersions = pgTable(
+  "lesson_versions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    lessonSlug: text("lesson_slug")
+      .notNull()
+      .references(() => lessons.slug, { onDelete: "cascade" }),
+    version: integer("version").notNull(),
+    content: jsonb("content").$type<LessonVersionContent>().notNull(),
+    generatedBy: text("generated_by").notNull(),
+    // Who replaced this version (the admin who published the next one).
+    replacedBy: text("replaced_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at").defaultNow().notNull(), // when it was replaced
+  },
+  (table) => [unique("lesson_versions_unique").on(table.lessonSlug, table.version)],
+);
+
+// "Did you know?" facts for the daily toast (Milestone 8). Admin-written
+// facts start approved; AI-drafted ones start as "draft" until approved.
+export const facts = pgTable("facts", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  text: text("text").notNull(),
+  templateId: text("template_id")
+    .notNull()
+    .references(() => memeTemplates.id),
+  captions: jsonb("captions").$type<Record<string, string>>().notNull(),
+  relatedSlug: text("related_slug").references(() => lessons.slug, { onDelete: "set null" }),
+  status: text("status", { enum: ["draft", "approved"] }).default("draft").notNull(),
+  ...timestamps,
+});
+
+export type Fact = typeof facts.$inferSelect;

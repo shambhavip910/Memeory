@@ -9,6 +9,9 @@ import type { LessonContent } from "@/lib/lessons/content";
 export type WriterInput = {
   topic: string; // what the user typed, e.g. "react hooks"
   templates: MemeTemplate[]; // the active meme library to choose from
+  // Admin "regenerate with feedback" (Milestone 7): improve this lesson
+  // following these instructions, instead of writing from scratch.
+  rewrite?: { current: LessonContent; instructions: string };
 };
 
 export type WriterResult =

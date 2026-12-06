@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { SLUG_PATTERN, toSlug } from "./slug.ts";
 
 // THE SHAPE OF A LESSON, shared by the AI writer, the demo writer, the seed
 // script's data and the lesson page. No "server-only": nothing secret here.
@@ -16,28 +17,31 @@ export const LESSON_CATEGORIES = [
 
 export type LessonCategory = (typeof LESSON_CATEGORIES)[number];
 
-// "React Hooks" -> "react-hooks", "How DNS works?" -> "how-dns-works".
-// The slug is the lesson's id and URL, so "React hooks" and "react-hooks"
-// always end up as the same lesson (no duplicates).
-export function toSlug(topic: string) {
-  return topic
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "") // é -> e
-    .replace(/\+\+/g, "pp") // c++ -> cpp
-    .replace(/#/g, "sharp") // c# -> csharp
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 60)
-    .replace(/-+$/g, "");
+// Slug helpers live in their own tiny file (the browser uses them too).
+// (".ts" at the end because the seed script runs this file in plain Node.)
+export { slugToTopic, SLUG_PATTERN, toSlug } from "./slug.ts";
+
+// Extra info per category for the home and browse pages.
+// The URL part is made from the name: "DevOps & Cloud" -> /browse/devops-cloud
+export const CATEGORY_INFO: Record<LessonCategory, { emoji: string; blurb: string }> = {
+  Web: { emoji: "🌐", blurb: "HTML, CSS, JavaScript, React and friends" },
+  Backend: { emoji: "⚙️", blurb: "Servers, APIs, caching, queues" },
+  Databases: { emoji: "🗄️", blurb: "SQL, NoSQL, indexes, transactions" },
+  "DevOps & Cloud": { emoji: "☁️", blurb: "Docker, Kubernetes, CI/CD, the cloud" },
+  "AI/ML": { emoji: "🤖", blurb: "LLMs, machine learning, prompts" },
+  Security: { emoji: "🔐", blurb: "Auth, encryption, HTTPS, common attacks" },
+  Networking: { emoji: "📡", blurb: "DNS, HTTP, TCP/IP, how the internet works" },
+  "Git & Tools": { emoji: "🧰", blurb: "Git, the terminal, editors, package managers" },
+};
+
+export function categorySlug(category: LessonCategory) {
+  return toSlug(category);
 }
 
-// "react-hooks" -> "react hooks" (to show a topic that has no lesson yet)
-export function slugToTopic(slug: string) {
-  return slug.replace(/-/g, " ");
+// "devops-cloud" -> "DevOps & Cloud", or null if there's no such category.
+export function categoryFromSlug(slug: string): LessonCategory | null {
+  return LESSON_CATEGORIES.find((category) => categorySlug(category) === slug) ?? null;
 }
-
-export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 // The rules every saved lesson must follow. The AI's answer and the starter
 // lessons are both checked against this before they reach the database.

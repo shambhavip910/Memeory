@@ -950,3 +950,377 @@ Why --conditions=react-server in the import script
   file is ever loaded in the browser bundle. A plain Node script looks like
   "not the server" to that guard. The flag tells Node we're server code, so
   the script can reuse saveFile() instead of copying it.
+
+
+=======================================================================
+MILESTONE 5 · Home page, browse & search
+=======================================================================
+
+HOW TO TRY IT
+-------------
+  npm run dev, then:
+  1. Home page: type "dock" in the search box. A list of matching lessons
+     appears as you type. Use the arrow keys + Enter, or click.
+  2. Type something new, like "kafka": the last option says "Cook a lesson
+     on kafka" and takes you to the page where you can generate it.
+  3. Click a category card, or "Browse" in the header.
+
+  The old Milestone 1 "vibe check" page is gone (effects list, roadmap,
+  toast test button). The effects themselves are all still on the site.
+
+
+NEW FILES
+---------
+  src/app/page.tsx                 The real home page: search, categories,
+                                   popular topics, recently added.
+  src/components/search-box.tsx    The search box (Client Component).
+  src/app/api/lessons/suggest/route.ts   Route Handler the search box calls:
+                                   /api/lessons/suggest?q=dock -> JSON.
+  src/components/category-grid.tsx The 8 category cards with lesson counts.
+  src/components/lesson-card.tsx   A lesson card (first meme as thumbnail)
+                                   and a grid of them.
+  src/app/browse/page.tsx          /browse: every category with 3 lessons each.
+  src/app/browse/[category]/page.tsx  /browse/databases etc: all lessons in a
+                                   category, or a "not cooked yet" meme.
+  src/lib/lessons/slug.ts          toSlug() and friends, moved into their own
+                                   tiny file so the browser can use them too.
+
+Changed
+  src/lib/lessons/queries.ts       + getPopularLessons, getLessonsByCategory,
+                                   getCategoryCounts, searchLessons.
+  src/lib/lessons/content.ts       + CATEGORY_INFO (emoji + description) and
+                                   category <-> URL helpers.
+  src/components/site-header.tsx   + "Browse" link.
+  src/app/learn/[slug]/page.tsx    The category badge links to its page.
+  src/components/toast-demo.tsx    Deleted (the real toast is Milestone 8).
+
+
+HOW THE SEARCH BOX WORKS
+------------------------
+  You type "dock"
+    -> the box waits 200 ms after your last key ("debounce"), so typing
+       "docker" quickly sends 1 request, not 6
+    -> fetch("/api/lessons/suggest?q=dock")       (from your browser)
+    -> the Route Handler calls searchLessons("dock")   (on the server)
+    -> Postgres: titles containing "dock", the ones that START with it
+       first, then the most viewed. At most 6.
+    -> JSON comes back, the list appears.
+  If you type again before the answer arrives, the old request is
+  cancelled (AbortController), so a slow old answer can't overwrite a
+  newer one.
+
+  Enter without picking a suggestion: goes to /learn/<your-topic>. If that
+  lesson exists you read it, if not you get the "cook it" page from M4.
+  So "search" and "generate" are the same path: a topic name IS its URL.
+
+  Accessibility: it follows the ARIA "combobox" pattern. Screen readers
+  hear that the box has suggestions, how many, and which one is
+  highlighted (aria-activedescendant). It's also a plain HTML form, so
+  without JavaScript it still works through /learn/start.
+
+
+NEXT.JS CONCEPTS IN THIS MILESTONE
+----------------------------------
+Route Handler for reading data (GET)
+  /api/lessons/suggest is a route.ts file exporting GET. We used a Route
+  Handler, not a Server Action, because Server Actions are for CHANGING
+  data (they're always POST requests). Reading = GET = Route Handler.
+
+"use cache" with arguments
+  searchLessons("dock") and searchLessons("react") are cached separately:
+  the arguments are part of the cache key. Same for
+  getLessonsByCategory("Databases"). All of them carry the "lessons" tag,
+  so cooking a new lesson (updateTag("lessons")) refreshes every list and
+  every search at once.
+
+generateStaticParams
+  /browse/[category] has exactly 8 possible values, known in advance.
+  generateStaticParams() lists them, so `npm run build` makes all 8 pages
+  ahead of time (you can see "/browse/web, /browse/backend, +6 more" in the
+  build output). Because the values are known at build time, the page can
+  simply `await params` without a <Suspense> boundary.
+  Compare /learn/[slug]: any topic can exist, so there the slug is only
+  known when someone visits, and it's wrapped in <Suspense>.
+
+Async Server Components that load their own data
+  <CategoryGrid /> and each "Popular / Recently added" section await their
+  own (cached) queries. The page just places them; no data passing needed.
+
+Pre-built pages
+  The build output shows "/" and "/browse" with Revalidate 1h: the whole
+  page is built ahead of time from cached data, and rebuilt when the cache
+  expires (an hour) or a new lesson calls updateTag("lessons").
+
+
+WHAT WE TESTED
+--------------
+  Suggestions: "dock" -> Docker, "react" -> React Hooks, "dns" -> How DNS
+  Works, 1 letter -> nothing, "100%" -> nothing (the % is treated as a
+  normal character, not a wildcard), unknown topic -> nothing (the box then
+  offers to cook it). Home page shows categories with the right counts,
+  popular and recent lessons with meme thumbnails. /browse and all 8
+  category pages build ahead of time; /browse/cooking shows the 404 page.
+  The category badge on a lesson links to its category. Lint, type check,
+  build pass.
+  NOT tested in a real browser here (no browser available to me): the
+  keyboard and mouse behaviour of the suggestion list. Please try it!
+
+
+=======================================================================
+MILESTONE 6 · Workspace (notes + saved memes)
+=======================================================================
+
+HOW TO TRY IT
+-------------
+  npm run db:migrate   creates the notes and saved_memes tables
+  Log in, then:
+  1. Open any lesson and press "📝 Save to workspace": a new note opens,
+     already filled with the TL;DR and the 3 takeaways, linked to the lesson.
+  2. Press "💾 Save meme" under a meme. It turns into "✓ Saved".
+  3. Header -> Workspace: your notes (search, tag filter, new note) and the
+     "Saved memes" tab.
+  4. Notes are markdown: **bold**, - lists, ## headings, [links](...).
+     Switch between Write and Preview while editing.
+
+PRIVACY: every workspace query includes "and user_id = <you>". Opening
+someone else's note id shows a 404, the same as a note that doesn't exist.
+
+NEW FILES
+---------
+  src/db/schema.ts + drizzle/0003_workspace.sql
+                        notes (title, markdown content, tags, optional lesson)
+                        and saved_memes (lesson + section number, saved once).
+  src/lib/workspace.ts  Reading your notes / tags / saved memes. Always by userId.
+  src/app/workspace/actions.ts   Server Actions: saveNote, deleteNote,
+                        saveLessonToWorkspace, toggleSavedMeme, unsaveMeme.
+  src/app/workspace/page.tsx     /workspace with the Notes and Saved memes tabs.
+  src/app/workspace/notes/new/page.tsx, notes/[id]/page.tsx   New / edit a note.
+  src/app/workspace/note-editor.tsx   The editor with Write/Preview (Client).
+  src/components/markdown.tsx    Markdown -> HTML (react-markdown, safe: it
+                        never runs HTML or javascript: links from a note).
+  src/components/confirm-button.tsx  "Are you sure?" before deleting.
+  src/app/learn/[slug]/save-meme-button.tsx  The Save meme toggle (Client).
+Changed: the lesson page (Save to workspace, Save meme, Report buttons),
+the header (Workspace link when logged in), globals.css (.markdown styles).
+
+NEXT.JS CONCEPTS
+----------------
+refresh() vs updateTag()
+  Lessons are cached and shared, so changing one needs updateTag("...") to
+  throw the old copy away. Workspace data is private and never cached, so
+  after "Remove" we call refresh(): "re-render this page with fresh data".
+
+searchParams for filters
+  /workspace?tab=memes, ?q=docker, ?tag=exam. The search box is a plain GET
+  form, so searching just changes the URL. The page reads searchParams
+  (request-time data, so it's inside <Suspense>). Bonus: you can bookmark
+  or share a filtered view, and Back works.
+
+Calling a Server Action without a form
+  SaveMemeButton calls toggleSavedMeme(slug, index) like a normal async
+  function inside startTransition. Next.js turns that into a request to the
+  server. The action returns { saved: true/false } and the button updates.
+
+Mixing cached and personal data on one page
+  The lesson itself is cached and the same for everyone. Whether YOU saved
+  a meme is personal, so each Save button is a tiny async component inside
+  its own <Suspense>: the lesson shows instantly, the buttons pop in a
+  moment later. React's cache() makes all the buttons share ONE database
+  query (getSavedSectionIndexes).
+
+=======================================================================
+MILESTONE 7 · Feedback, lesson editing with history, facts (admin)
+=======================================================================
+
+HOW TO TRY IT
+-------------
+  npm run db:migrate   creates feedback, lesson_versions and facts
+  npm run db:seed      adds 12 starter "Did you know?" facts (only if empty)
+  1. Logged in, open a lesson and press "🚩 Report / suggest" (whole lesson)
+     or "Report meme" under one meme. Pick a reason, write a message, send.
+  2. As an admin: Admin -> Feedback. Approve / reject, add a note, or press
+     "Fix this lesson" to open the editor with the feedback already loaded.
+  3. Admin -> Lessons -> Edit: change any text, caption or meme, then
+     Preview and Publish. "Write an AI draft" asks Claude for an improved
+     version (only with LESSON_WRITER=claude); nothing is saved until you
+     press Publish.
+  4. Admin -> Lessons -> History: every older version, with "Restore".
+  5. Admin -> Lessons: Hide takes a lesson off the site (page, search,
+     lists, sitemap) without deleting it. Publish brings it back.
+  6. Admin -> Facts: add a fact with a meme, switch approved/draft, delete,
+     or "Draft 5 facts with AI" (drafts wait for your approval).
+
+NEW FILES
+---------
+  src/db/schema.ts + drizzle/0004_feedback_history_facts.sql
+        feedback          a report about a lesson or one of its memes,
+                          with status pending / approved / rejected.
+        lesson_versions   a copy of the lesson every time it's replaced.
+        facts             "Did you know?" text + a meme + optional lesson.
+  src/lib/feedback-labels.ts   The report reasons and their labels. Kept in
+        its own file with no imports, so the report form (a Client
+        Component) can use it without pulling the database code into the
+        browser.
+  src/app/report/      page.tsx (the form page), report-form.tsx (Client),
+        actions.ts (sendReport: checks the lesson exists, max 20 reports
+        per person per day).
+  src/lib/lessons/admin.ts   Admin reads (all lessons, hidden ones too) and
+        publishLessonContent: save the old version + the new one together.
+  src/app/admin/lessons/     The list, edit/lesson-editor.tsx (Client),
+        history/page.tsx, and actions.ts (regenerate, publish, restore,
+        hide/publish).
+  src/components/lesson-preview.tsx   Draws a lesson from plain data, used
+        by the editor's Preview and the History page.
+  src/app/admin/feedback/    The review page and its action.
+  src/lib/facts.ts, src/lib/facts-ai.ts, src/app/admin/facts/   Facts:
+        reading (cached), drafting with Claude, and the admin page.
+  scripts/starter-facts.json  12 starter facts, loaded by db:seed.
+
+NEXT.JS / DATABASE CONCEPTS
+---------------------------
+Transactions
+  Publishing a new version is two steps: copy the old content into
+  lesson_versions, then overwrite the lesson. db.transaction(...) makes them
+  happen together or not at all. ".for('update')" locks the lesson row while
+  we work, so two admins publishing at once take turns instead of both
+  creating "version 3".
+
+Never trust the browser, even an admin's
+  The editor sends the whole lesson to publishLessonEdit. The action checks
+  requireAdmin() again and runs the same repairAndCheck() used for AI
+  lessons (lengths, counts, memes exist). The form's maxLength is only a
+  hint for people; the server check is the real one.
+
+updateTag after admin changes
+  Publishing, restoring or hiding calls updateTag("lessons") and
+  updateTag("lesson-<slug>"). The next visitor gets the new version right
+  away, even though lesson pages are cached for days.
+
+Server Actions that return data vs redirect
+  regenerateLessonDraft returns { draft } and the editor puts it in its
+  state: nothing is saved. publishLessonEdit saves, then redirect()s to the
+  History page. In a Server Action, redirect() works by throwing, so the
+  line after it never runs.
+
+=======================================================================
+MILESTONE 8 · The daily "Did you know?" toast
+=======================================================================
+
+HOW TO TRY IT
+-------------
+  npm run db:migrate   adds user.last_fact_shown_at
+  Open the site: about a second later a small card slides in at the bottom
+  right with a tech fact and its meme. It stays 20 seconds (or until you
+  close it) and comes back at most once per day.
+  To see it again while testing: logged out, clear the site's localStorage
+  key "memeory:fact-day"; logged in, set your last_fact_shown_at to null.
+
+HOW "ONCE PER DAY" WORKS
+------------------------
+  Logged out: the browser remembers the date in localStorage.
+  Logged in: the database remembers it (user.last_fact_shown_at), so it's
+  once per day across all your devices. "Day" means YOUR local day: the
+  check runs in the browser, which knows your time zone.
+
+NEW FILES
+---------
+  src/components/did-you-know/index.tsx   SERVER COMPONENT. Reads the user,
+        the approved facts and the meme templates, picks a random fact and
+        passes it to the toast. Mounted once in the root layout.
+  src/components/did-you-know/fact-toast.tsx   CLIENT COMPONENT. Decides if
+        it's time, then shows the card with sonner's toast.custom.
+  src/components/did-you-know/actions.ts   markFactShown(): a Server Action
+        that saves "shown today" for a logged-in user.
+
+NEXT.JS / REACT CONCEPTS
+------------------------
+A layout piece that reads cookies
+  The root layout is shared by every page and mostly pre-built. The fact
+  toast needs the login cookie, so it sits in <Suspense fallback={null}>:
+  pages are sent right away and the toast's data streams in after. It
+  never slows a page down.
+
+Randomness needs io() first
+  With Cache Components, Next.js wants to know if something should be
+  pre-built or run per visit. Math.random() and new Date() are "per visit"
+  things, so we call `await io()` before them. That tells Next.js "from
+  here on, this runs for each request", so you don't get the same fact for
+  everyone forever. (React's lint rule also wants Math.random() outside the
+  component body, hence the small pickRandom() helper.)
+
+Server Component -> Client Component props
+  The server picks the fact and passes plain data (text, captions, template)
+  to the client toast. Only that small toast is sent as JavaScript; the
+  database code stays on the server.
+
+=======================================================================
+MILESTONE 9 · Polish: error pages, SEO, phones
+=======================================================================
+
+HOW TO TRY IT
+-------------
+  /no-such-page              the 404 page with a shrugging robot meme
+  /sitemap.xml, /robots.txt  what search engines read
+  Make the browser narrow (or use a phone): the header switches to icons.
+  Share a lesson link in a chat app: you get a title + summary preview
+  (once the site is on a real domain).
+
+NEW FILES
+---------
+  src/app/not-found.tsx   SPECIAL FILE. Shown for unknown URLs and whenever
+        a page calls notFound() (unknown lesson, category or note).
+  src/app/error.tsx       SPECIAL FILE. If a page crashes while rendering,
+        this shows instead of a blank screen, with "Try again". It has to
+        be a CLIENT COMPONENT, because the retry() button runs in the browser.
+  src/components/starter-meme.ts   Describes a starter cartoon in code. The
+        error page can't ask the database for a meme: the database might be
+        exactly what broke.
+  src/app/sitemap.ts      SPECIAL FILE -> /sitemap.xml: home, browse, the 8
+        categories and every published lesson. Cached, refreshed when lessons
+        change (same "lessons" tag), so hidden lessons drop out.
+  src/app/robots.ts       SPECIAL FILE -> /robots.txt: crawl everything except
+        /admin, /workspace, /api, /report, /login and /signup.
+  src/lib/site.ts         SITE_URL: the site's public address (env SITE_URL,
+        else BETTER_AUTH_URL, else localhost).
+Changed:
+  src/app/layout.tsx      metadataBase + openGraph (link previews).
+  src/app/learn/[slug]/page.tsx   Each lesson gets its own preview and a
+        "canonical" URL (tells search engines the one true address).
+  src/components/site-header.tsx, user-menu.tsx   On phones the links show
+        an icon only; the words stay for screen readers.
+
+NEXT.JS CONCEPTS
+----------------
+Special files
+  Next.js gives some file names a job: page, layout, loading, error,
+  not-found, route, sitemap, robots, ... Put one in the right folder and
+  Next.js wires it up, no imports needed. error.tsx and not-found.tsx in
+  src/app/ cover the whole site; a folder can have its own to override them.
+
+error.tsx is a safety net, not the plan
+  Expected problems (wrong password, empty title, unknown lesson) are
+  handled in the code with friendly messages or notFound(). error.tsx is for
+  the unexpected: a bug, the database down. In production the visitor never
+  sees the error details; they're in the server logs.
+
+metadataBase
+  Link previews need full URLs ("https://site.com/learn/docker"). With
+  metadataBase set once in the root layout, every page can just say
+  "/learn/docker".
+
+Metadata merging is shallow
+  A page's `openGraph` REPLACES the layout's openGraph completely; it isn't
+  merged key by key. That's why the lesson page repeats siteName.
+
+sr-only and sm:not-sr-only
+  "sr-only" hides text visually but screen readers still read it. On phones
+  the Workspace link shows just an icon, but a screen reader still says
+  "Workspace". From the sm breakpoint up, the word shows again. (Plain
+  "hidden" would remove it for screen readers too.)
+
+WHAT WAS TESTED (production build, throwaway users, then deleted)
+  Notes: create, edit, empty title, search and tag filters, someone else's
+  note (404 + edit/delete refused). Save lesson, save/unsave meme.
+  Report -> admin approve via "Fix this lesson" -> publish -> History ->
+  restore. Hide/publish (page, search and sitemap follow). Facts add,
+  draft/approve, delete. Non-admins get redirected from every admin action.
